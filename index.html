@@ -2,631 +2,1292 @@
 <html lang="sw">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Joshua Portal v5.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joshua Portal v5.3 — Full Edition</title>
   <style>
     :root {
-      --bg-dark: #090d16;
-      --surface: rgba(15, 23, 42, 0.56);
-      --border: rgba(255, 255, 255, 0.18);
-      --accent: #38bdf8;
-      --accent-2: #f59e0b;
+      --bg-dark: #050814;
       --text: #f8fafc;
-      --muted: #e2e8f0;
+      --muted: #cbd5e1;
+      --gold: #f5c85c;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f97316;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
+    html, body {
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
-      background: var(--bg-dark);
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-dark);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
 
     .welcome-photo-bg {
-      position: relative;
-      width: 100%;
-      max-width: 100vw;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      background-image: url("image_0fbb53.jpg");
-      background-position: center top;
-      background-size: cover;
-      background-repeat: no-repeat;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .welcome-photo-bg::before {
-      content: "";
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, rgba(9, 13, 22, 0.25) 0%, rgba(9, 13, 22, 0.72) 100%);
-      z-index: 0;
+      z-index: -5;
+      background-image: url("image_0fbb53.jpg");
+      background-size: cover;
+      background-position: center top;
+      filter: brightness(0.36) contrast(1.12) saturate(1.15);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    body.is-welcome .welcome-photo-bg { opacity: 1; }
+
+    .cinema-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -4;
+      background: linear-gradient(125deg, rgba(2,6,23,0.9), rgba(15,23,42,0.84), rgba(30,27,75,0.84), rgba(12,45,72,0.84), rgba(46,16,101,0.84));
+      background-size: 400% 400%;
+      animation: bgShift 16s ease infinite;
+    }
+    body.is-welcome .cinema-bg {
+      background: radial-gradient(circle at center, rgba(15,23,42,0.32), rgba(2,6,23,0.86));
+      animation: none;
+    }
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
-    .portal-shell {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 920px;
-      margin: 0 auto;
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      overflow: hidden;
+    .shapes-layer { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+    .shape { position: absolute; opacity: 0.18; animation: floatShape linear infinite; }
+    @keyframes floatShape {
+      0% { transform: translateY(110vh) rotate(0deg) scale(0.8); }
+      100% { transform: translateY(-20vh) rotate(360deg) scale(1.2); }
     }
 
-    .utility-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
+    #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 95; }
 
-    header.top-bar {
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: clamp(1.25rem, 4.5vw, 1.85rem);
-      color: var(--accent);
-      overflow-wrap: anywhere;
-    }
-
-    .brand p {
-      margin: 4px 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-      overflow-wrap: anywhere;
-    }
-
-    button,
-    select,
-    input {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text);
-      padding: 9px 12px;
-      max-width: 100%;
-    }
-
-    #langSelect {
-      padding: 7px 10px;
-      font-size: 0.88rem;
-      width: auto;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    button.primary {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #04101d;
-      border: none;
-    }
-
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .nav-tabs button {
-      padding: 9px 8px;
-      font-size: 0.86rem;
-      white-space: nowrap;
-    }
-
-    .nav-tabs button.active {
-      background: var(--accent-2);
-      color: #0f172a;
-      border-color: transparent;
-    }
-
-    .panel {
+    .fire-burst-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      pointer-events: none;
       display: none;
-      min-width: 0;
+      background:
+        radial-gradient(circle at 50% 65%, rgba(255, 220, 90, 0.55), rgba(249, 115, 22, 0.42) 38%, rgba(220, 38, 38, 0.25) 65%, transparent 82%);
+      animation: firePulse 0.45s ease-in-out infinite alternate;
+    }
+    .fire-burst-layer.active { display: block; }
+    @keyframes firePulse {
+      from { transform: scale(0.98); filter: brightness(1); }
+      to { transform: scale(1.04); filter: brightness(1.35); }
     }
 
-    .panel.active {
-      display: block;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
-
-    @media (min-width: 680px) {
-      .grid-2 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .welcome-photo-bg {
-        align-items: center;
-        padding: 20px;
-      }
-      .portal-shell {
-        padding: 22px;
-      }
-    }
-
-    .card {
-      background: rgba(15, 23, 42, 0.62);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      min-width: 0;
-    }
-
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.04rem;
-      color: var(--accent);
-      overflow-wrap: anywhere;
-    }
-
-    .card p {
-      margin: 0 0 8px;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-
-    .form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .form-stack input,
-    .form-stack select,
-    .form-stack button {
-      width: 100%;
-      text-overflow: ellipsis;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 8px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .xmass-stage {
-      position: relative;
-      text-align: center;
-      padding: 20px 12px;
-      border-radius: 16px;
-      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.25), rgba(15, 23, 42, 0.85));
+    .rising-xmass-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      pointer-events: none;
+      display: none;
       overflow: hidden;
-      max-width: 100%;
+      background: radial-gradient(circle, rgba(236,72,153,0.22), rgba(2,6,23,0.78));
+    }
+    .rising-xmass-layer.active { display: block; }
+    .rising-line {
+      position: absolute;
+      bottom: -80px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+      max-width: 94vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 0 18px var(--gold), 0 0 34px var(--pink);
+      animation: riseUp 4.8s linear forwards;
+    }
+    @keyframes riseUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(-115vh) scale(1.08); opacity: 0; }
     }
 
-    .xmass-banners-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 10px;
+    /* Juu kushoto kabisa, mbali na profile */
+    .lang-floating-bar {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      transform: none;
+      z-index: 45;
+      display: none;
     }
-
-    .xmass-side-banner {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 12px;
+    .lang-floating-bar.active { display: block; }
+    .lang-pill {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: var(--gold);
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fde68a;
-    }
-
-    .countdown-num {
-      font-size: clamp(2.6rem, 11vw, 4.5rem);
-      font-weight: 800;
-      color: var(--accent-2);
-      margin: 8px 0 12px;
-      line-height: 1;
-    }
-
-    .fire-burst {
-      position: relative;
-      height: 12px;
-      margin: 14px auto 0;
-      max-width: 280px;
-      border-radius: 999px;
-      background: transparent;
-    }
-
-    .fire-burst.active {
-      background: linear-gradient(90deg, #ef4444, #f59e0b, #fde047, #ef4444);
-      box-shadow: 0 0 26px #f59e0b, 0 0 50px #ef4444;
-      animation: pulseFire 0.9s ease-out 2;
-    }
-
-    @keyframes pulseFire {
-      0% { transform: scaleX(0.3); opacity: 1; }
-      100% { transform: scaleX(1.1); opacity: 0; }
-    }
-
-    .burst-text {
-      font-size: clamp(1.2rem, 4.8vw, 2.1rem);
-      font-weight: 800;
-      margin-top: 14px;
-      opacity: 0;
-      transform: translateY(20px) scale(0.94);
-      transition: all 0.6s ease;
-      overflow-wrap: anywhere;
-    }
-
-    .burst-text.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
       white-space: nowrap;
     }
 
-    footer {
-      margin-top: 18px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+    /* Juu kulia kabisa */
+    .profile-corner {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 46;
+      display: none;
       align-items: center;
-      gap: 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(245, 200, 92, 0.55);
+      border-radius: 999px;
+      padding: 4px 10px 4px 5px;
+      backdrop-filter: blur(10px);
+      max-width: calc(100vw - 165px);
+    }
+    .profile-corner.active { display: flex; }
+    .avatar-mini {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--blue), var(--pink));
+      display: grid; place-items: center; font-size: 0.9rem;
+    }
+    .profile-name-mini {
+      font-size: 0.82rem; font-weight: 700;
+      max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .dots-btn {
+      background: transparent; border: none; color: var(--gold);
+      font-size: 1.2rem; font-weight: 900; cursor: pointer; padding: 0 2px;
     }
 
-    .admin-secret {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 2px 6px;
-      font-size: 0.8rem;
-      opacity: 0.75;
+    .side-drop {
+      position: fixed; top: 0; bottom: 0; width: 52px; display: none;
+      flex-direction: column; justify-content: center; align-items: center; gap: 10px;
+      z-index: 12; pointer-events: none;
+    }
+    .side-drop.active { display: flex; }
+    .side-left { left: 6px; }
+    .side-right { right: 6px; }
+    .drop-letter {
+      font-size: 1.7rem; font-weight: 900; opacity: 0; transform: translateY(-120px);
+      text-shadow: 0 0 18px currentColor, 0 0 34px currentColor;
+      animation: letterDrop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, glowPulse 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes letterDrop { to { opacity: 1; transform: translateY(0); } }
+    @keyframes glowPulse { from { filter: brightness(0.95); } to { filter: brightness(1.4); } }
+
+    .app-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 66px 14px 104px;
+      z-index: 10;
+      width: 100%;
+    }
+    .screen { width: 100%; max-width: 960px; min-width: 0; animation: pagePop 0.35s ease; }
+    @keyframes pagePop { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    .moving-heading {
+      font-weight: 900;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f5c85c, #ec4899, #10b981, #38bdf8);
+      background-size: 300% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: textShimmer 4s linear infinite;
+      overflow-wrap: anywhere;
+    }
+    @keyframes textShimmer { to { background-position: 300% center; } }
+
+    .glass-card {
+      background: rgba(12, 19, 36, 0.88); backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(56, 189, 248, 0.32); border-radius: 22px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+      min-width: 0;
+    }
+
+    .page-header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .page-header h2 {
+      text-align: center;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .header-spacer { width: 1px; }
+    .back-btn {
+      background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(56,189,248,0.22));
+      color: #fff; border: 1px solid rgba(56, 189, 248, 0.42); padding: 8px 12px;
+      border-radius: 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .login-card {
+      max-width: 450px; margin: 0 auto; background: rgba(255, 255, 255, 0.97); color: #0f172a;
+      border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
+    }
+    .login-header {
+      background: linear-gradient(135deg, #0d6efd, #7c3aed, #ec4899);
+      background-size: 200% 200%; animation: bgShift 7s ease infinite;
+      color: #fff; text-align: center; padding: 22px 18px;
+    }
+    .login-body { padding: 20px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .login-card input, .login-card select {
+      width: 100%; padding: 11px 13px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .btn {
+      cursor: pointer; border: none; border-radius: 12px; padding: 11px 16px;
+      font-size: 0.92rem; font-weight: 700; transition: transform 0.14s ease, filter 0.2s ease;
+      max-width: 100%;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, var(--red), #b91c1c); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--orange)); color: #0f172a; }
+    .btn-green { background: linear-gradient(135deg, var(--green), #059669); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+
+    .btn-gift-locked {
+      background: rgba(15, 23, 42, 0.85);
+      color: #94a3b8;
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85), 0 10px 24px rgba(0, 0, 0, 0.65);
+      filter: brightness(0.62) contrast(0.95);
+    }
+
+    .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .service-card {
+      border-radius: 18px; padding: 18px; cursor: pointer; border: 1px solid rgba(255,255,255,0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease; min-width: 0;
+    }
+    .service-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0,0,0,0.48); }
+    .c-edu { background: linear-gradient(135deg, rgba(59,130,246,0.36), rgba(15,23,42,0.88)); }
+    .c-spt { background: linear-gradient(135deg, rgba(236,72,153,0.36), rgba(15,23,42,0.88)); }
+    .c-biz { background: linear-gradient(135deg, rgba(16,185,129,0.36), rgba(15,23,42,0.88)); }
+    .c-tsk { background: linear-gradient(135deg, rgba(249,115,22,0.36), rgba(15,23,42,0.88)); }
+    .c-stn { background: linear-gradient(135deg, rgba(168,85,247,0.36), rgba(15,23,42,0.88)); }
+    .c-oth { background: linear-gradient(135deg, rgba(245,200,92,0.36), rgba(15,23,42,0.88)); }
+    .service-card .icon { font-size: 1.9rem; margin-bottom: 6px; }
+    .service-card h3 { font-size: 1.05rem; color: var(--gold); margin-bottom: 4px; }
+    .service-card p { font-size: 0.85rem; color: var(--muted); }
+
+    .vertical-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+    .list-btn {
+      text-align: left; padding: 13px 15px; border-radius: 13px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(56,189,248,0.1));
+      color: #fff; border: 1px solid rgba(56,189,248,0.32); font-size: 0.94rem; font-weight: 600; cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .list-btn:hover { border-color: var(--gold); transform: translateX(2px); }
+
+    .info-box { padding: 13px 15px; border-radius: 14px; line-height: 1.6; margin: 12px 0; font-size: 0.93rem; overflow-wrap: anywhere; }
+    .info-success { background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #d1fae5; }
+    .info-error { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; }
+    .info-gold { background: rgba(245,200,92,0.15); border: 1px solid rgba(245,200,92,0.45); color: #fef08a; }
+
+    .timetable-table {
+      width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.86rem;
+      background: rgba(15, 23, 42, 0.78); border-radius: 14px; overflow: hidden;
+    }
+    .timetable-table th, .timetable-table td {
+      padding: 9px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); text-align: left;
+    }
+    .timetable-table th { background: rgba(59, 130, 246, 0.35); color: var(--gold); }
+
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+    .game-card {
+      border-radius: 16px; overflow: hidden; background: rgba(15,23,42,0.88);
+      border: 1px solid rgba(236,72,153,0.45); cursor: pointer; transition: transform 0.18s ease; min-width: 0;
+    }
+    .game-card:hover { transform: translateY(-3px); }
+    .game-banner { height: 86px; display: grid; place-items: center; font-size: 2.1rem; color: #fff; }
+    .game-card-body { padding: 12px; }
+    .game-card-body h4 { color: var(--gold); font-size: 0.98rem; margin-bottom: 5px; }
+    .game-card-body p { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+    .tool-card {
+      background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 16px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0;
+    }
+    .tool-card .badge { font-size: 1.9rem; }
+    .tool-card h4 { color: var(--gold); margin-bottom: 4px; }
+    .tool-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+
+    .dance-stage {
+      display: flex; justify-content: space-around; padding: 14px 8px; margin: 12px 0;
+      border-radius: 16px; background: radial-gradient(circle, rgba(236,72,153,0.24), rgba(15,23,42,0.65));
+      border: 1px dashed var(--gold);
+    }
+    .dancer { font-size: 2rem; animation: danceMove 0.7s ease-in-out infinite alternate; }
+    @keyframes danceMove { 0% { transform: translateY(0) rotate(-14deg); } 100% { transform: translateY(-10px) rotate(14deg) scale(1.08); } }
+
+    .verse-card { background: rgba(255,255,255,0.06); border-left: 4px solid var(--gold); padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; line-height: 1.55; overflow-wrap: anywhere; }
+    .quiz-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(56,189,248,0.28); border-radius: 12px; padding: 13px; margin-bottom: 10px; }
+    .quiz-item p { font-weight: 700; margin-bottom: 10px; }
+
+    .mc-options { display: flex; flex-direction: column; gap: 8px; }
+    .mc-choice {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 11px; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.35); cursor: pointer; font-size: 0.92rem;
+    }
+    .mc-choice input[type="radio"] { display: none; }
+    .mc-letter {
+      width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: 0.84rem;
+      background: rgba(56, 189, 248, 0.2); color: var(--gold); border: 1px solid rgba(56,189,248,0.45);
+    }
+    .mc-tick {
+      margin-left: auto; width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid #94a3b8; display: grid; place-items: center; font-size: 0.75rem; font-weight: 900;
+    }
+    .mc-choice input[type="radio"]:checked ~ .mc-tick {
+      border-color: var(--green); background: var(--green); color: #052e16;
+    }
+    .mc-choice input[type="radio"]:checked ~ .mc-tick::after { content: "✓"; }
+    .mc-choice:has(input[type="radio"]:checked) {
+      border-color: var(--green); background: rgba(16, 185, 129, 0.14);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 90; padding: 14px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 460px; max-height: 88dvh; overflow-y: auto;
+      background: #0f172a; border: 1.5px solid var(--gold);
+      border-radius: 20px; padding: 20px; box-shadow: 0 28px 70px rgba(0,0,0,0.78); text-align: center;
+    }
+    .spinner {
+      width: 42px; height: 42px; margin: 10px auto; border-radius: 50%;
+      border: 4px solid rgba(245,200,92,0.25); border-top-color: var(--gold);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .bot-fab {
+      position: fixed; right: 14px; bottom: 54px; z-index: 50;
+      background: linear-gradient(135deg, var(--blue), var(--purple), var(--pink));
+      color: #fff; border: 2px solid var(--gold); border-radius: 999px;
+      padding: 10px 16px; font-weight: 800; font-size: 0.88rem; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+    .chat-card {
+      width: 100%; max-width: 520px; height: 530px; max-height: 85dvh; background: #0b1120;
+      border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-header { background: linear-gradient(90deg, #0d6efd, #7c3aed); padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .msg-bot { background: #1e293b; color: #f8fafc; align-self: flex-start; }
+    .msg-user { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; align-self: flex-end; }
+    .chat-input-row { display: flex; gap: 8px; padding: 11px; border-top: 1px solid rgba(148,163,184,0.2); background: #0f172a; }
+    .chat-input-row input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(56,189,248,0.35); background: #020617; color: #fff; outline: none; }
+
+    footer.site-footer {
+      text-align: center; padding: 12px 14px; font-size: 0.82rem; color: var(--muted);
+      background: rgba(2, 6, 23, 0.85); border-top: 1px solid rgba(148,163,184,0.18); z-index: 10;
+    }
+    footer.site-footer strong { color: var(--gold); }
+
+    @media (max-width: 640px) {
+      .side-drop, .side-drop.active { display: none; }
+      .glass-card { padding: 16px; border-radius: 18px; }
+      .page-header h2 { font-size: 1.12rem !important; }
+      .profile-name-mini { max-width: 68px; }
     }
   </style>
 </head>
-<body>
-  <div class="welcome-photo-bg">
-    <main class="portal-shell">
-      <div class="utility-bar">
-        <select id="langSelect" aria-label="Language">
-          <option value="sw">Kiswahili</option>
-          <option value="en">English</option>
-        </select>
-        <span class="pill" id="xpBadge">XP: 0</span>
+<body class="is-welcome">
+  <div class="welcome-photo-bg"></div>
+  <div class="cinema-bg"></div>
+  <div class="shapes-layer" id="shapesLayer"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="fire-burst-layer" id="fireLayer"></div>
+  <div class="rising-xmass-layer" id="risingLayer"></div>
+
+  <div class="lang-floating-bar" id="langBar">
+    <button class="lang-pill" id="langToggleBtn" onclick="toggleLanguageQuick()">Go to English</button>
+  </div>
+
+  <div class="profile-corner" id="profileCorner">
+    <div class="avatar-mini">😎</div>
+    <span class="profile-name-mini" id="profileNameMini">User</span>
+    <button class="dots-btn" onclick="openProfileModal()">⋮</button>
+  </div>
+
+  <div class="side-drop side-left" id="sideLeft"></div>
+  <div class="side-drop side-right" id="sideRight"></div>
+
+  <main class="app-wrap" id="appRoot"></main>
+  <button class="bot-fab" onclick="openBotModal()">🤖 Joshua Bot</button>
+
+  <footer class="site-footer">© 2026/2027 Designed by <strong>Joshua</strong></footer>
+
+  <div class="modal-backdrop" id="popModal">
+    <div class="modal-card" id="popCard"></div>
+  </div>
+
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card" style="text-align:left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="moving-heading" style="font-size:1.25rem;" id="profTitle">Profile</h3>
+        <button class="back-btn" onclick="closeModal('profileModal')">✕</button>
       </div>
+      <div style="text-align:center; margin-bottom:14px;">
+        <div style="width:66px; height:66px; margin:0 auto 8px; border-radius:50%; background:linear-gradient(135deg,#3b82f6,#ec4899); display:grid; place-items:center; font-size:2rem;">😎</div>
+        <button class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="showUpdatePopup()">📷 Insert Picture</button>
+      </div>
+      <div id="profileDetails" class="info-box info-gold"></div>
+    </div>
+  </div>
 
-      <header class="top-bar">
-        <div class="brand">
-          <h1 id="portalTitle">JOSHUA PORTAL v5.3</h1>
-          <p id="portalSubtitle">Networking, Huduma, Quiz &amp; X-Mass Hub</p>
-        </div>
-      </header>
-
-      <nav class="nav-tabs" aria-label="Sections">
-        <button class="active" data-tab="profile" id="tabProfile">Profile</button>
-        <button data-tab="quiz" id="tabQuiz">Quiz (A/B)</button>
-        <button data-tab="timetable" id="tabExams">Exams</button>
-        <button data-tab="xmass" id="tabXmass">X-Mass</button>
-        <button data-tab="gifts" id="tabGifts">Gifts</button>
-      </nav>
-
-      <section class="panel active" id="panel-profile">
-        <div class="grid-2">
-          <div class="card">
-            <h3 id="loginHeading">Ingia / Unda Wasifu</h3>
-            <div class="form-stack">
-              <input id="userName" type="text" placeholder="Jina kamili" />
-              <select id="userGender">
-                <option value="male">Mwanaume</option>
-                <option value="female">Mwanamke</option>
-              </select>
-              <button class="primary" id="saveProfileBtn">Hifadhi &amp; Ingia</button>
-            </div>
-          </div>
-          <div class="card">
-            <h3 id="statusHeading">Hali ya Sasa</h3>
-            <p id="profileSummary">Bado hujaingia. Weka jina na jinsia ili kuanza.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-quiz">
-        <div class="card">
-          <h3>Communication Networks (A / B)</h3>
-          <p id="quizQuestion">Swali: Kifaa gani hufanya kazi kwenye Layer 3 (Network Layer)?</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
-            <button id="ansA">A. Router</button>
-            <button id="ansB">B. Hub</button>
-          </div>
-          <p id="quizFeedback" style="margin-top:12px; font-weight:600;"></p>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-timetable">
-        <div class="card">
-          <h3>Exam Timetable</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Module</th><th>Focus</th><th>Status</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Discrete Maths</td><td>Logic &amp; Graphs</td><td>Scheduled</td></tr>
-                <tr><td>Computer System Architecture</td><td>CPU &amp; Memory</td><td>Scheduled</td></tr>
-                <tr><td>Operating Systems</td><td>Linux &amp; Virtualization</td><td>Scheduled</td></tr>
-                <tr><td>Communication Networks</td><td>Routing &amp; Subnetting</td><td>Scheduled</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-xmass">
-        <div class="xmass-stage">
-          <div class="xmass-banners-row">
-            <span class="xmass-side-banner">Happy X-Mass</span>
-            <span class="xmass-side-banner">Joshua Portal</span>
-          </div>
-          <h3>X-Mass Countdown (5s → 0s)</h3>
-          <div class="countdown-num" id="countdownDisplay">5</div>
-          <button class="primary" id="startCountdownBtn">Anza Countdown</button>
-          <div class="fire-burst" id="fireBurst"></div>
-          <div class="burst-text" id="burstText"></div>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-gifts">
-        <div class="grid-2">
-          <div class="card">
-            <h3>Tier 1 — Starter (0 XP)</h3>
-            <p id="tier1Status">Imefunguliwa: Ufikiaji wa portal na ratiba ya mitihani.</p>
-          </div>
-          <div class="card">
-            <h3>Tier 2 — Pro (20 XP)</h3>
-            <p id="tier2Status">Imefungwa — jibu swali la Quiz kwa usahihi kufungua.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" id="panel-admin">
-        <div class="card">
-          <h3>Admin Activity</h3>
-          <pre id="adminLogs" style="white-space:pre-wrap; font-size:0.85rem; color:var(--muted); overflow-x:auto;"></pre>
-        </div>
-      </section>
-
-      <footer>
-        <span>Joshua Portal v5.3</span>
-        <button class="admin-secret" id="adminBtn" title="Admin">Admin</button>
-      </footer>
-    </main>
+  <div class="modal-backdrop" id="botModal">
+    <div class="chat-card">
+      <div class="chat-header">
+        <div><strong>🤖 Joshua Bot</strong><div style="font-size:0.74rem; opacity:0.9;">Online • Smart Assistant</div></div>
+        <button class="back-btn" onclick="closeModal('botModal')">✕</button>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input id="chatInput" type="text" placeholder="Ask Joshua Bot..." onkeydown="if(event.key==='Enter') sendBotMsg()" />
+        <button class="btn btn-primary" style="padding:10px 14px;" onclick="sendBotMsg()">Send</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "joshua_portal_v53_logs";
-    let xp = 0;
-    let currentUser = { name: "", gender: "male" };
+    const PHONES = "0722305285 / 0635262960";
+    let lang = "sw";
+    let userName = "";
+    let userPass = "";
+    let userGender = "ke";
+    let navStack = [];
+    let currentView = "welcome";
     let countdownTimer = null;
-    const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let nyTimer = null;
+    let botReady = false;
+    let gift1Done = false;
+    let gift2Unlocked = false;
+    let gift3Unlocked = false;
 
-    const i18n = {
-      sw: {
-        subtitle: "Networking, Huduma, Quiz & X-Mass Hub",
-        loginHeading: "Ingia / Unda Wasifu",
-        namePlaceholder: "Jina kamili",
-        male: "Mwanaume",
-        female: "Mwanamke",
-        saveBtn: "Hifadhi & Ingia",
-        statusHeading: "Hali ya Sasa",
-        notLoggedIn: "Bado hujaingia. Weka jina na jinsia ili kuanza.",
-        welcome: (name, gender) => `Karibu, ${name} (${gender}).`,
-        quizQuestion: "Swali: Kifaa gani hufanya kazi kwenye Layer 3 (Network Layer)?",
-        quizCorrect: "Sahihi! Router inafanya kazi Layer 3 (+20 XP).",
-        quizWrong: "Si sahihi — Hub hufanya kazi Layer 1.",
-        startCountdown: "Anza Countdown",
-        tier1: "Imefunguliwa: Ufikiaji wa portal na ratiba ya mitihani.",
-        tier2Locked: "Imefungwa — jibu swali la Quiz kwa usahihi kufungua.",
-        tier2Unlocked: "Imefunguliwa! Hongera kwa kufikia Tier 2."
-      },
-      en: {
-        subtitle: "Networking, Services, Quiz & X-Mass Hub",
-        loginHeading: "Sign In / Profile",
-        namePlaceholder: "Full name",
-        male: "Male",
-        female: "Female",
-        saveBtn: "Save & Sign In",
-        statusHeading: "Current Status",
-        notLoggedIn: "Not signed in yet. Enter your name and gender to start.",
-        welcome: (name, gender) => `Welcome, ${name} (${gender}).`,
-        quizQuestion: "Question: Which device operates at Layer 3 (Network Layer)?",
-        quizCorrect: "Correct! A Router operates at Layer 3 (+20 XP).",
-        quizWrong: "Not quite — a Hub operates at Layer 1.",
-        startCountdown: "Start Countdown",
-        tier1: "Unlocked: Access to the portal and exam timetable.",
-        tier2Locked: "Locked — answer the Quiz correctly to unlock.",
-        tier2Unlocked: "Unlocked! Congrats on reaching Tier 2."
+    const PC_GAMES = [
+      { id: "mkx", name: "Mortal Kombat X", icon: "⚔️", bg: "linear-gradient(135deg,#991b1b,#0f172a)", desc: "Mapigano makali ya kisasa yenye story ya kina kati ya kizazi kipya na mashujaa wa zamani.\nKila character ana style zake za kupigana na X-Ray attacks za kuvutia.\nInafaa kwa wachezaji wanaopenda reflex, combos, na mashindano ya rafiki.\nIna modes za Story, Towers, na 1v1 duels.\nBei yake ni nafuu sana ukicheki na ubora wake." },
+      { id: "pes17", name: "PES 2017 (2027 Patch)", icon: "⚽", bg: "linear-gradient(135deg,#065f46,#0f172a)", desc: "Soka lenye gameplay laini sana lililosasishwa na patch ya 2027.\nLinakuja na jezi mpya, usajili wa sasa, na viwanja vya kuvutia.\nInakimbia vizuri hata kwenye PC za kawaida bila lag nyingi.\nNzuri kwa mashindano ya hostel na marafiki.\nWasiliana na Joshua kupata toleo kamili." },
+      { id: "gtav", name: "GTA V", icon: "🚗", bg: "linear-gradient(135deg,#1d4ed8,#0f172a)", desc: "Open-world kubwa yenye misheni za kusisimua za Michael, Franklin, na Trevor.\nUnaweza kuendesha magari, ndege, na kuchunguza jiji la Los Santos.\nIna story ndefu yenye uhalifu, ucheshi, na matukio yasiyotabirika.\nInafaa kwa saa nyingi za burudani.\nInapatikana kwa maelekezo ya installation." },
+      { id: "codbo", name: "Call of Duty: Black Ops", icon: "🎯", bg: "linear-gradient(135deg,#475569,#0f172a)", desc: "FPS ya kijasusi yenye mpangilio mzuri wa story na missions.\nIna Zombies mode maarufu inayovutia sana kucheza peke yako au na washkaji.\nSauti za milipuko na silaha zimepangwa vizuri.\nNzuri kwa mashabiki wa action.\nPata nakala yako kwa bei chee." },
+      { id: "fifa17", name: "FIFA 17", icon: "🏆", bg: "linear-gradient(135deg,#0f766e,#0f172a)", desc: "Toleo la soka lenye The Journey story mode na career mode imara.\nMichoro ya wachezaji na mazingira ya uwanja bado yanavutia.\nIna takwimu na mbinu za kuvutia kwa mashabiki wa mpira.\nRahisi kuunganisha na controller.\nInapatikana kupitia Joshua." },
+      { id: "mk9", name: "Mortal Kombat 9", icon: "🩸", bg: "linear-gradient(135deg,#7f1d1d,#1e1b4b)", desc: "Kurudi kwa mizizi ya Mortal Kombat kwa mtindo wa kisasa.\nStory yake inarudia matukio ya awali kwa mabadiliko ya kusisimua.\nTag team battles zinaongeza ladha ya kipekee.\nNzuri kwa PC na emulator.\nWasiliana na Joshua kwa maelezo." },
+      { id: "injustice2", name: "Injustice 2", icon: "🦸", bg: "linear-gradient(135deg,#5b21b6,#0f172a)", desc: "Mashujaa wa DC wakipigana kwa gear system inayobadili muonekano na nguvu.\nIna cinematics za kiwango cha juu na combos za haraka.\nInafaa kwa wanaopenda comics na fighting games.\nIna modes nyingi za kujifunza.\nUliza Joshua upatikanaji wake." },
+      { id: "sleepingdogs", name: "Sleeping Dogs", icon: "🥋", bg: "linear-gradient(135deg,#b45309,#0f172a)", desc: "Polisi aliyejipenyeza kwenye genge la Triads jijini Hong Kong.\nMchanganyiko wa martial arts, kuendesha gari, na risasi.\nStory yake ni fupi, kali, na yenye msisimko.\nInafaa kwa PC za wastani.\nWasiliana na Joshua kupata." },
+      { id: "farCry6", name: "Far Cry 6", icon: "🌴", bg: "linear-gradient(135deg,#15803d,#0f172a)", desc: "Mapinduzi ya kisiwa cha Yara yaliyojaa uhuru wa kupanga mashambulizi.\nIna silaha za kibunifu, wanyama rafiki, na ramani kubwa.\nNzuri kwa wanaopenda adventure na exploration.\nIna story yenye mvutano.\nPata mwongozo kutoka kwa Joshua." },
+      { id: "gtaiV", name: "GTA IV", icon: "🚕", bg: "linear-gradient(135deg,#334155,#0f172a)", desc: "Safari ya Niko Bellic Liberty City yenye tone zito na la uhalisia.\nFizikia ya magari na story ya wahamiaji bado inasifiwa.\nIna missions zenye mabadiliko ya maamuzi.\nClassic ambayo haichuji.\nWasiliana na Joshua." }
+    ];
+
+    const ANDROID_GAMES = [
+      { id: "efootball", name: "eFootball Mobile", icon: "⚽", bg: "linear-gradient(135deg,#0284c7,#0f172a)", desc: "Soka la kisasa kwenye simu lenye matukio ya kila wiki na timu za ligi.\nUdhibiti wake unafaa kwa touch na controller.\nIna modes za mtandaoni na mazoezi.\nInahitaji nafasi na intaneti imara.\nUliza Joshua utaratibu." },
+      { id: "codm", name: "Call of Duty: Mobile", icon: "🔫", bg: "linear-gradient(135deg,#9f1239,#0f172a)", desc: "Multiplayer na Battle Royale yenye kasi kubwa kwenye Android.\nIna ramani za kihistoria na silaha nyingi za ku-customize.\nInafaa kwa mechi za haraka na marafiki.\nMichoro yake inajipanga kulingana na simu.\nMpigie Joshua kwa msaada." },
+      { id: "ppsspp-mk", name: "MK: Unchained (PSP)", icon: "🥷", bg: "linear-gradient(135deg,#7c2d12,#0f172a)", desc: "Toleo la mfukoni la Mortal Kombat linalokimbia vizuri kupitia PPSSPP.\nLina wahusika wengi na changamoto za Dragon Challenge.\nNzuri kwa safari na muda wa mapumziko.\nHalihitaji simu ya gharama kubwa.\nWasiliana na Joshua." },
+      { id: "pes-psp", name: "PES 2016 (PSP Mod)", icon: "🏟️", bg: "linear-gradient(135deg,#166534,#0f172a)", desc: "Soka la offline la haraka kupitia emulator ya PSP.\nRahisi kucheza ukiwa safarini bila bando la mfululizo.\nIna michuano mbalimbali ya kujifurahisha.\nInachukua nafasi ya wastani.\nPata maelekezo kwa Joshua." },
+      { id: "fighting-tiger", name: "Fighting Tiger - Liberal", icon: "🐯", bg: "linear-gradient(135deg,#b91c1c,#0f172a)", desc: "Action shooter ya Android yenye misheni za haraka na silaha nyingi.\nInafaa kwa kupitisha muda ukiwa hostel.\nUdhibiti wake ni mwepesi kuelewa.\nIna viwango tofauti vya ugumu.\nWasiliana na Joshua." },
+      { id: "asphalt", name: "Asphalt Legends", icon: "🏎️", bg: "linear-gradient(135deg,#2563eb,#0f172a)", desc: "Mashindano ya magari ya kasi yenye stunts na nitro.\nIna magari mengi na nyimbo za kimataifa.\nNzuri kwa wanaopenda racing.\nIna matukio ya msimu.\nUliza Joshua." },
+      { id: "pubgm", name: "PUBG Mobile", icon: "🪂", bg: "linear-gradient(135deg,#ca8a04,#0f172a)", desc: "Battle Royale ya wachezaji 100 inayohitaji mbinu na ushirikiano.\nIna squad voice na modes za arcade.\nInafaa kwa mashindano ya jioni.\nPata maelezo kwa Joshua." },
+      { id: "fc-mobile", name: "EA Sports FC Mobile", icon: "👟", bg: "linear-gradient(135deg,#0d9488,#0f172a)", desc: "Kujenga kikosi chako cha ndoto na kucheza mechi za haraka.\nIna events za msimu na upgrades.\nInafaa kwa mashabiki wa soka.\nWasiliana na Joshua." },
+      { id: "nfs-mobile", name: "Need for Speed Mobile", icon: "🚦", bg: "linear-gradient(135deg,#dc2626,#0f172a)", desc: "Mbio za usiku za mitaani zenye polisi na uboreshaji wa magari.\nIna msisimko wa kasi ya juu.\nNzuri kwa simu za kisasa.\nUliza Joshua." },
+      { id: "mc-pe", name: "Minecraft PE", icon: "🧱", bg: "linear-gradient(135deg,#4d7c0f,#0f172a)", desc: "Ubunifu usio na mipaka wa kujenga majengo, redstone, na survival.\nInafaa kwa ubunifu na kucheza pamoja.\nIna mods na shaders nyingi.\nWasiliana na Joshua." }
+    ];
+
+    const DAW_TOOLS = [
+      { name: "FL Studio", icon: "🎛️", desc: "Maarufu kwa beat-making, Amapiano, Sgija, na piano roll yenye kasi.\nRahisi kuanza na ina plugins nyingi za ndani.\nInafaa kwa producers wa kisasa." },
+      { name: "Studio One", icon: "🎚️", desc: "Inang'ara kwenye recording, editing, na mixing ya haraka.\nDrag-and-drop workflow yake inapunguza uchovu.\nNzuri kwa vocals na arrangements." },
+      { name: "Cubase", icon: "🎹", desc: "Imara sana kwa MIDI, scoring, na audio engineering ya kina.\nInatumiwa sana na studios za kitaalamu.\nIna zana bora za comping." },
+      { name: "Logic Pro", icon: "🍎", desc: "Chaguo mahiri kwa watumiaji wa Mac lenye instruments na loops nyingi.\nIna mixer safi na sound library kubwa.\nNzuri kwa production ya haraka." },
+      { name: "Ableton Live", icon: "🔊", desc: "Bora kwa live performance, clip launching, na sound design.\nInafaa kwa electronic na experimental tracks.\nIna workflow ya kipekee." }
+    ];
+
+    const WEB_TOOLS = [
+      { name: "VS Code", icon: "💻", desc: "Editor nyepesi na yenye extensions nyingi za HTML, CSS, JS, na Python.\nInarahisisha debugging na terminal.\nChaguo la kwanza kwa developers wengi." },
+      { name: "Figma", icon: "🎨", desc: "Zana ya UI/UX design inayoruhusu kushirikiana na timu kwa wakati mmoja.\nNzuri kwa prototypes na design systems.\nInafanya muundo uwe wazi kabla ya code." },
+      { name: "GitHub Pages", icon: "🌐", desc: "Hosting ya bure ya tovuti tuli moja kwa moja kutoka repository.\nNzuri kwa portfolios na projects za wanafunzi.\nIna deployment ya haraka." },
+      { name: "React", icon: "⚛️", desc: "Library ya kujenga interfaces za kisasa zinazoweza kutumika tena.\nInasaidia state management na components.\nInafaa kwa web apps kubwa." },
+      { name: "Tailwind CSS", icon: "💨", desc: "Utility-first CSS ya kujenga designs za haraka na responsive.\nInapunguza uandishi wa CSS ya ziada.\nNzuri kwa prototypes na production." }
+    ];
+
+    (function spawnShapes() {
+      const layer = document.getElementById("shapesLayer");
+      const colors = ["#38bdf8","#a855f7","#ec4899","#f5c85c","#10b981","#f97316"];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("div");
+        el.className = "shape";
+        const s = Math.random() * 54 + 24;
+        el.style.width = s + "px"; el.style.height = s + "px";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.background = colors[i % colors.length];
+        el.style.borderRadius = i % 2 === 0 ? "50%" : "18%";
+        el.style.animationDuration = (Math.random() * 14 + 10) + "s";
+        el.style.animationDelay = (-Math.random() * 12) + "s";
+        layer.appendChild(el);
       }
-    };
+    })();
 
-    function getLang() {
-      return document.getElementById("langSelect").value || "sw";
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize); resize();
+
+    function launchConfetti(n = 160) {
+      const colors = ["#38bdf8","#f5c85c","#ef4444","#10b981","#a855f7","#ec4899","#fff"];
+      particles = particles.concat(Array.from({ length: n }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height * 0.3,
+        vx: (Math.random() - 0.5) * 16, vy: (Math.random() - 0.9) * 14,
+        c: colors[Math.floor(Math.random() * colors.length)], life: 120, size: 7
+      })));
     }
 
-    function applyLanguage(lang) {
-      const t = i18n[lang] || i18n.sw;
-      document.documentElement.lang = lang;
-      document.getElementById("portalSubtitle").textContent = t.subtitle;
-      document.getElementById("loginHeading").textContent = t.loginHeading;
-      document.getElementById("userName").placeholder = t.namePlaceholder;
-      document.getElementById("userGender").options[0].textContent = t.male;
-      document.getElementById("userGender").options[1].textContent = t.female;
-      document.getElementById("saveProfileBtn").textContent = t.saveBtn;
-      document.getElementById("statusHeading").textContent = t.statusHeading;
-      document.getElementById("quizQuestion").textContent = t.quizQuestion;
-      document.getElementById("startCountdownBtn").textContent = t.startCountdown;
-      document.getElementById("tier1Status").textContent = t.tier1;
-      document.getElementById("tier2Status").textContent = xp >= 20 ? t.tier2Unlocked : t.tier2Locked;
+    function launchFireBurst(n = 220) {
+      const fireColors = ["#ffedd5","#fde047","#fb923c","#ef4444","#dc2626"];
+      const cx = canvas.width * 0.5;
+      const cy = canvas.height * 0.65;
+      particles = particles.concat(Array.from({ length: n }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 18 + 4;
+        return {
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 6,
+          c: fireColors[Math.floor(Math.random() * fireColors.length)],
+          life: 95 + Math.floor(Math.random() * 45),
+          size: Math.random() * 9 + 4
+        };
+      }));
+    }
 
-      if (!currentUser.name) {
-        document.getElementById("profileSummary").textContent = t.notLoggedIn;
+    (function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / 120);
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life--;
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    })();
+
+    function openModal(id) { document.getElementById(id).classList.add("active"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+    function showUpdatePopup(titleText = null, bodyText = null) {
+      const sw = lang === "sw";
+      document.getElementById("popCard").style.maxWidth = "460px";
+      document.getElementById("popCard").innerHTML = `
+        <div style="font-size:3.2rem;">🚧🛠️</div>
+        <h3 class="moving-heading" style="font-size:1.35rem; margin:8px 0;">${titleText || (sw ? "Oops! Kipo Kwenye Ujenzi" : "Oops! Under Construction")}</h3>
+        <p style="color:var(--muted); line-height:1.6; margin-bottom:16px;">${bodyText || (sw ? `Kipengele hiki bado kinaandaliwa (in update). Mpigie Joshua: <strong>${PHONES}</strong>` : `This section is still in update. Call Joshua: <strong>${PHONES}</strong>`)}</p>
+        <button class="btn btn-gold" onclick="closeModal('popModal')">Sawa / OK</button>`;
+      openModal("popModal");
+    }
+
+    function openBestWishesTimetable() {
+      const sw = lang === "sw";
+      document.getElementById("popCard").style.maxWidth = "640px";
+      document.getElementById("popCard").innerHTML = `
+        <div style="font-size:2.6rem;">📚✨</div>
+        <h3 class="moving-heading" style="font-size:1.35rem; margin:6px 0;">${sw ? "Best Wishes & Ratiba (Tarehe 4)" : "Best Wishes & Timetable (4th)"}</h3>
+        <p style="color:var(--muted); font-size:0.92rem; margin-bottom:10px;">${sw ? `Joshua anakutakia best wishes kwenye mitihani ya tarehe 4, <strong>${userName || "rafiki"}</strong>!` : `Joshua wishes you best wishes for the 4th exams, <strong>${userName || "friend"}</strong>!`}</p>
+        <table class="timetable-table">
+          <thead><tr><th>Siku</th><th>Somo</th><th>Muda</th></tr></thead>
+          <tbody>
+            <tr><td>J3 / Mon</td><td>Communication &amp; Technical Writing</td><td>Jioni</td></tr>
+            <tr><td>J4 / Tue</td><td>Discrete Maths</td><td>Jioni</td></tr>
+            <tr><td>J5 / Wed</td><td>Computer Essentials</td><td>Jioni</td></tr>
+            <tr><td>Alh / Thu</td><td>Operating Systems</td><td>Jioni</td></tr>
+            <tr><td>Iju / Fri</td><td>Computer Architecture</td><td>Jioni</td></tr>
+            <tr><td>J3 #2 / Next Mon</td><td>Communication Networks</td><td>Jioni</td></tr>
+          </tbody>
+        </table>
+        <button class="btn btn-gold" style="margin-top:10px;" onclick="document.getElementById('popCard').style.maxWidth='460px'; closeModal('popModal');">OK</button>`;
+      openModal("popModal");
+    }
+
+    function openGameLinkPopup(gameName) {
+      const sw = lang === "sw";
+      document.getElementById("popCard").style.maxWidth = "460px";
+      document.getElementById("popCard").innerHTML = `
+        <div class="spinner"></div>
+        <h3 class="moving-heading" style="font-size:1.25rem; margin:8px 0;">${sw ? `Joshua anaandaa link ya ${gameName}...` : `Joshua is preparing the link for ${gameName}...`}</h3>
+        <p style="color:var(--muted); font-size:0.92rem; line-height:1.55; margin-bottom:16px;">${sw ? `Ikichelewa tafadhali wasiliana na Joshua: <strong>${PHONES}</strong>` : `If it takes too long, please contact Joshua: <strong>${PHONES}</strong>`}</p>
+        <button class="btn btn-outline" onclick="closeModal('popModal')">${sw ? "Funga" : "Close"}</button>`;
+      openModal("popModal");
+    }
+
+    function openGameFilesPopup(gameName) {
+      const sw = lang === "sw";
+      showUpdatePopup(sw ? `Game Files — ${gameName}` : `Game Files — ${gameName}`, sw ? `Ili kupata game files za <strong>${gameName}</strong>, wasiliana na Joshua upate utaratibu: <strong>${PHONES}</strong>` : `To get game files for <strong>${gameName}</strong>, contact Joshua for instructions: <strong>${PHONES}</strong>`);
+    }
+
+    function openSuggestBusinessPopup() {
+      const sw = lang === "sw";
+      document.getElementById("popCard").style.maxWidth = "460px";
+      document.getElementById("popCard").innerHTML = `
+        <h3 class="moving-heading" style="font-size:1.25rem; margin-bottom:10px;">${sw ? "Pendekeza Biashara" : "Suggest a Business"}</h3>
+        <textarea id="bizIdeaInput" rows="4" style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(56,189,248,0.4); background:#020617; color:#fff; margin-bottom:12px;" placeholder="${sw ? "Andika pendekezo lako la biashara..." : "Write your business idea..."}"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="submitBizIdea()">${sw ? "Tuma Pendekezo" : "Send Suggestion"}</button>
+          <button class="btn btn-outline" onclick="closeModal('popModal')">${sw ? "Funga" : "Close"}</button>
+        </div>`;
+      openModal("popModal");
+    }
+
+    function submitBizIdea() {
+      const val = (document.getElementById("bizIdeaInput")?.value || "").trim();
+      if (!val) return;
+      const sw = lang === "sw";
+      showUpdatePopup(sw ? "Pendekezo Limetumwa" : "Suggestion Sent", sw ? `Pendekezo lako ("<strong>${val}</strong>") limetumwa — subiri mrejesho kutoka kwa Joshua (<strong>${PHONES}</strong>).` : `Your suggestion ("<strong>${val}</strong>") has been sent — wait for feedback from Joshua (<strong>${PHONES}</strong>).`);
+    }
+
+    function openForgotPassword() {
+      const sw = lang === "sw";
+      const raw = localStorage.getItem("joshua_portal_user");
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && saved.pass) {
+        showUpdatePopup(sw ? "Password Yako" : "Your Password", sw ? `Akaunti ya <strong>${saved.name}</strong> ina password: <strong>${saved.pass}</strong>` : `Account <strong>${saved.name}</strong> uses password: <strong>${saved.pass}</strong>`);
       } else {
-        const genderLabel = currentUser.gender === "female" ? t.female : t.male;
-        document.getElementById("profileSummary").textContent = t.welcome(currentUser.name, genderLabel);
+        showUpdatePopup(sw ? "Hakuna Akaunti" : "No Account Found", sw ? "Hajajisajili au hakuna akaunti yako — andika password yoyote unayotaka kuingia." : "No account found — enter any password to continue.");
       }
     }
 
-    function recordEvent(type, detail) {
-      logs.push({ time: new Date().toISOString(), type, detail });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-      renderAdmin();
+    function openNewYearPopup() {
+      const sw = lang === "sw";
+      document.getElementById("popCard").style.maxWidth = "460px";
+      document.getElementById("popCard").innerHTML = `
+        <div style="font-size:3rem;">🎆</div>
+        <h3 class="moving-heading" style="font-size:1.35rem; margin:8px 0;">${sw ? "Muda Uliobaki Kuelekea Mwaka Mpya" : "Countdown to New Year"}</h3>
+        <div id="nyCountdown" style="font-size:1.25rem; font-weight:800; color:var(--gold); margin:12px 0;"></div>
+        <button class="btn btn-gold" onclick="clearInterval(nyTimer); closeModal('popModal');">OK</button>`;
+      openModal("popModal");
+      const target = new Date(new Date().getFullYear() + 1, 0, 1, 0, 0, 0);
+      const tick = () => {
+        const diff = Math.max(0, target - new Date());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        const el = document.getElementById("nyCountdown");
+        if (el) el.textContent = `${d}d : ${h}h : ${m}m : ${s}s`;
+      };
+      tick(); clearInterval(nyTimer); nyTimer = setInterval(tick, 1000);
     }
 
-    function renderAdmin() {
-      const el = document.getElementById("adminLogs");
-      el.textContent = logs.length ? JSON.stringify(logs.slice(-10), null, 2) : "Hakuna kumbukumbu bado.";
-    }
-
-    function setXP(amount) {
-      xp += amount;
-      document.getElementById("xpBadge").textContent = `XP: ${xp}`;
-      const t = i18n[getLang()] || i18n.sw;
-      if (xp >= 20) {
-        document.getElementById("tier2Status").textContent = t.tier2Unlocked;
+    function getXmassCountdownLines(targetName, isFemale) {
+      if (isFemale) {
+        return [
+          { n: 5, t: `${targetName}, wewe ni mrembo sana!` },
+          { n: 4, t: `${targetName}, unastahili kuwa ulivyo!` },
+          { n: 3, t: `${targetName}, wewe ni bestie yangu mkubwa!` },
+          { n: 2, t: `${targetName}, au unabisha nikufuate ulipo?` },
+          { n: 1, t: `${targetName}, SUPRISEEH! 🎁✨` },
+          { n: 0, t: `HAPPY X-MASS ${targetName.toUpperCase()}!` }
+        ];
       }
+      return [
+        { n: 5, t: `${targetName}, wewe ni kuruti!` },
+        { n: 4, t: `${targetName}, wewe ni dume la nyani!` },
+        { n: 3, t: `${targetName}, wewe ni Dangote!` },
+        { n: 2, t: `${targetName}, au unabisha?` },
+        { n: 1, t: `Happy X-Mass bro, ${targetName}!` },
+        { n: 0, t: `HAPPY X-MASS ${targetName.toUpperCase()}!` }
+      ];
     }
 
-    document.querySelectorAll(".nav-tabs button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-tabs button").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
-      });
-    });
-
-    document.getElementById("langSelect").addEventListener("change", (e) => {
-      applyLanguage(e.target.value);
-    });
-
-    document.getElementById("saveProfileBtn").addEventListener("click", () => {
-      const name = document.getElementById("userName").value.trim() || "Mgeni";
-      const gender = document.getElementById("userGender").value;
-      currentUser = { name, gender };
-      applyLanguage(getLang());
-      recordEvent("login", currentUser);
-    });
-
-    document.getElementById("ansA").addEventListener("click", () => {
-      const t = i18n[getLang()] || i18n.sw;
-      document.getElementById("quizFeedback").textContent = t.quizCorrect;
-      setXP(20);
-      recordEvent("quiz", { answer: "A", correct: true });
-    });
-
-    document.getElementById("ansB").addEventListener("click", () => {
-      const t = i18n[getLang()] || i18n.sw;
-      document.getElementById("quizFeedback").textContent = t.quizWrong;
-      recordEvent("quiz", { answer: "B", correct: false });
-    });
-
-    document.getElementById("startCountdownBtn").addEventListener("click", () => {
-      if (countdownTimer) return;
-      const startBtn = document.getElementById("startCountdownBtn");
-      const steps = [5, 2.5, 0];
+    function startXmassCountdownFlow() {
+      const sw = lang === "sw";
+      const targetName = userName || (sw ? "Rafiki" : "Friend");
+      const lines = getXmassCountdownLines(targetName, userGender === "ke");
       let idx = 0;
-      const display = document.getElementById("countdownDisplay");
-      const burst = document.getElementById("fireBurst");
-      const burstText = document.getElementById("burstText");
-
-      startBtn.disabled = true;
-      burst.classList.remove("active");
-      burstText.classList.remove("show");
-      display.textContent = steps[0];
-
-      countdownTimer = setInterval(() => {
-        idx += 1;
-        if (idx < steps.length) {
-          display.textContent = steps[idx];
+      document.getElementById("popCard").style.maxWidth = "460px";
+      openModal("popModal");
+      const renderStep = () => {
+        const item = lines[idx];
+        document.getElementById("popCard").innerHTML = `
+          <div class="moving-heading" style="font-size:3.5rem;">${item.n}</div>
+          <p style="font-size:1.15rem; font-weight:800; color:var(--gold); margin:10px 0 18px;">${item.t}</p>`;
+        idx++;
+        if (idx < lines.length) {
+          countdownTimer = setTimeout(renderStep, 2500);
         } else {
-          clearInterval(countdownTimer);
-          countdownTimer = null;
-          startBtn.disabled = false;
-          const tag = currentUser.gender === "female" ? "mrembo sana" : "dume la nyani";
-          const who = currentUser.name ? `${currentUser.name}, ` : "";
-          burst.classList.add("active");
-          burstText.textContent = `Merry X-Mass ${who}${tag}!`;
-          burstText.classList.add("show");
-          recordEvent("xmass_burst", { user: currentUser.name || "guest", tag });
+          countdownTimer = setTimeout(() => {
+            closeModal("popModal");
+            triggerFireThenRise(targetName);
+          }, 2500);
         }
-      }, 2500);
-    });
+      };
+      clearTimeout(countdownTimer);
+      renderStep();
+    }
 
-    document.getElementById("adminBtn").addEventListener("click", () => {
-      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-      document.getElementById("panel-admin").classList.add("active");
-      renderAdmin();
-    });
+    function triggerFireThenRise(targetName) {
+      const fireLayer = document.getElementById("fireLayer");
+      fireLayer.classList.add("active");
+      launchFireBurst(280);
+      setTimeout(() => {
+        fireLayer.classList.remove("active");
+        launchRisingXmass(targetName);
+      }, 1400);
+    }
 
-    applyLanguage("sw");
-    renderAdmin();
+    function launchRisingXmass(targetName) {
+      const layer = document.getElementById("risingLayer");
+      const label = `HAPPY X MASS ${targetName.toUpperCase()}`;
+      layer.innerHTML = "";
+      layer.classList.add("active");
+      launchConfetti(220);
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("div");
+        el.className = "rising-line moving-heading";
+        el.textContent = `🌸 ${label} 🌺`;
+        el.style.left = (Math.random() * 55) + "%";
+        el.style.fontSize = (Math.random() * 0.6 + 0.95) + "rem";
+        el.style.animationDelay = (i * 0.22) + "s";
+        layer.appendChild(el);
+      }
+      setTimeout(() => {
+        layer.classList.remove("active");
+        navigate("xmass-home");
+      }, 5000);
+    }
+
+    function tryOpenGift(num) {
+      const sw = lang === "sw";
+      if (num === 2 && !gift2Unlocked) {
+        showUpdatePopup(sw ? "Zawadi 2 Imefungwa" : "Gift 2 Locked", sw ? "Kupata zawadi za mbele, kamilisha ya kwanza (Zawadi 1 + Quiz ya Biblia)." : "To unlock later gifts, complete the first one (Gift 1 + Bible Quiz).");
+        return;
+      }
+      if (num === 3 && !gift3Unlocked) {
+        showUpdatePopup(sw ? "Zawadi 3 Imefungwa" : "Gift 3 Locked", sw ? "Kupata zawadi za mbele, kamilisha ya kwanza na Zawadi 2." : "To unlock later gifts, complete the first one and Gift 2.");
+        return;
+      }
+      navigate(num === 1 ? "xmass-g1" : num === 2 ? "xmass-g2" : "xmass-g3");
+    }
+
+    function setXmassSides(on) {
+      const l = document.getElementById("sideLeft"), r = document.getElementById("sideRight");
+      if (!on || window.innerWidth <= 640) { l.classList.remove("active"); r.classList.remove("active"); return; }
+      const c = ["#38bdf8","#a855f7","#f5c85c","#ec4899","#10b981"];
+      l.innerHTML = ["H","A","P","P","Y"].map((ch,i)=>`<span class="drop-letter" style="color:${c[i]};animation-delay:${i*0.18}s">${ch}</span>`).join("") + `<div style="font-size:1.3rem;">🌸🌺</div>`;
+      r.innerHTML = ["X","M","A","S","S"].map((ch,i)=>`<span class="drop-letter" style="color:${c[4-i]};animation-delay:${i*0.18}s">${ch}</span>`).join("");
+      l.classList.add("active"); r.classList.add("active");
+    }
+
+    function updateChrome() {
+      document.body.classList.toggle("is-welcome", currentView === "welcome");
+      const showLang = !["welcome","lang","sukuma"].includes(currentView);
+      document.getElementById("langBar").classList.toggle("active", showLang);
+      document.getElementById("langToggleBtn").textContent = lang === "sw" ? "Go to English" : "Go to Kiswahili";
+      const showProf = !!userName && !["welcome","lang","sukuma","login","signup"].includes(currentView);
+      document.getElementById("profileCorner").classList.toggle("active", showProf);
+      document.getElementById("profileNameMini").textContent = userName;
+    }
+
+    function toggleLanguageQuick() { lang = lang === "sw" ? "en" : "sw"; render(window._lastParams || {}); }
+
+    function navigate(view, params = {}, push = true) {
+      if (push && currentView !== view) navStack.push({ view: currentView, params: window._lastParams || {} });
+      currentView = view; window._lastParams = params;
+      if (!view.startsWith("xmass")) setXmassSides(false);
+      render(params);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack() {
+      if (!navStack.length) return navigate("menu", {}, false);
+      const prev = navStack.pop();
+      currentView = prev.view; window._lastParams = prev.params;
+      if (!currentView.startsWith("xmass")) setXmassSides(false);
+      render(prev.params);
+    }
+
+    function openProfileModal() {
+      const sw = lang === "sw";
+      document.getElementById("profTitle").textContent = sw ? "Wasifu Wako" : "Your Profile";
+      const nick = userGender === "ke"
+        ? (sw ? "Kamuulize Madam wa Communication Networks atakuambia nickname yako 🤣" : "Ask the Communication Networks Madam — she'll tell you your nickname 🤣")
+        : (sw ? "Utajua venue usiwaze 🤣🤣" : "You'll find out the venue, don't worry 🤣🤣");
+      document.getElementById("profileDetails").innerHTML = `<p><strong>${sw ? "Jina:" : "Name:"}</strong> ${userName}</p><p><strong>Password:</strong> ${userPass || "••••"}</p><p style="margin-top:8px;"><strong>Nickname:</strong> ${nick}</p>`;
+      openModal("profileModal");
+    }
+
+    function openBotModal() {
+      openModal("botModal");
+      if (!botReady) {
+        botReady = true;
+        addBotMsg(lang === "sw" ? `Habari ${userName || "rafiki"}! Mimi ni Joshua Bot. Niulize kuhusu huduma za portal, taarifa za Joshua, au salamu!` : `Hi ${userName || "friend"}! I'm Joshua Bot. Ask me about services, Joshua's info, or greetings!`);
+      }
+    }
+    function addBotMsg(txt, isUser = false) {
+      const box = document.getElementById("chatMessages");
+      const d = document.createElement("div");
+      d.className = "msg " + (isUser ? "msg-user" : "msg-bot");
+      d.textContent = txt; box.appendChild(d); box.scrollTop = box.scrollHeight;
+    }
+    function sendBotMsg() {
+      const inp = document.getElementById("chatInput");
+      const q = inp.value.trim(); if (!q) return; inp.value = "";
+      addBotMsg(q, true);
+      const low = q.toLowerCase();
+      let ans = lang === "sw" ? `Swali hili ni gumu kwangu — tafadhali mpigie Joshua binafsi: ${PHONES}` : `That question is a bit too tough for me — please call Joshua personally: ${PHONES}`;
+      if (low.includes("hi") || low.includes("habari") || low.includes("mambo")) ans = lang === "sw" ? "Poa kabisa! Nikusaidie nini kwenye portal ya Joshua?" : "All good! How can I help you in Joshua's portal?";
+      else if (low.includes("joshua") || low.includes("iaa")) ans = lang === "sw" ? "Joshua ni mwanafunzi wa IAA (BCNT 01) — Music Production, Web Design, Gaming & Patching." : "Joshua is an IAA student (BCNT 01) — Music Production, Web Design, Gaming & Patching.";
+      else if (low.includes("game")) ans = lang === "sw" ? `Tuna PC & Android games 10+ kila upande. Mpigie Joshua: ${PHONES}` : `We have 10+ PC & Android games each. Call Joshua: ${PHONES}`;
+      setTimeout(() => addBotMsg(ans, false), 300);
+    }
+
+    function headerHtml(title) {
+      return `<div class="page-header"><button class="back-btn" onclick="goBack()">← ${lang === "sw" ? "Rudi" : "Back"}</button><h2 class="moving-heading" style="font-size:1.3rem;">${title}</h2><span class="header-spacer"></span></div>`;
+    }
+
+    function mcChoice(name, letter, text, value) {
+      return `
+        <label class="mc-choice">
+          <input type="radio" name="${name}" value="${value}" />
+          <span class="mc-letter">${letter}</span>
+          <span>${text}</span>
+          <span class="mc-tick"></span>
+        </label>`;
+    }
+
+    function render(params = {}) {
+      updateChrome();
+      const root = document.getElementById("appRoot");
+      const sw = lang === "sw";
+
+      if (currentView === "welcome") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card" style="text-align:center; background:rgba(5,8,20,0.68);">
+          <h1 class="moving-heading" style="font-size:clamp(1.6rem,5vw,2.7rem); margin-bottom:12px;">JOSHUA WELCOME YOU TO HIS PORTAL</h1>
+          <p style="color:#f1f5f9; margin-bottom:20px;">Kubali kuendelea / Accept to continue.</p>
+          <div id="rej" class="info-box info-error" style="display:none; margin-bottom:14px;">Ops! Accept to continue / Kubali kuendelea!</div>
+          <div class="btn-row">
+            <button class="btn btn-green" onclick="navigate('lang')">Accept</button>
+            <button class="btn btn-danger" onclick="document.getElementById('rej').style.display='block'">Reject</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "lang") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card" style="text-align:center;">
+          ${headerHtml("Chagua Lugha / Choose Language")}
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="lang='sw'; navigate('login');">🇹🇿 Kiswahili</button>
+            <button class="btn btn-gold" onclick="lang='en'; navigate('login');">🇬🇧 English</button>
+            <button class="btn btn-outline" onclick="navigate('sukuma')">😄 Kisukuma</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "sukuma") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card" style="text-align:center;">
+          ${headerHtml("Kisukuma")}
+          <div style="font-size:3.2rem;">🤣🤣🤣</div>
+          <h3 class="moving-heading" style="margin:10px 0;">Nilijua tu utakuja huku kuona kama ni kweli!</h3>
+          <p style="color:var(--muted); margin-bottom:16px;">Toka rudi kachague English — ulienda shule kufanya nini kama hujui English, au chukua Kiswahili. We kwani Ngosha? 🤣🤣</p>
+          <div id="suku2" class="info-box info-gold" style="display:none;">Ops! Joshua haja update bado lugha hii kwenye portal yake.</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="navigate('lang')">Rudi Nyuma</button>
+            <button class="btn btn-outline" onclick="document.getElementById('suku2').style.display='block'">Mimi ni Msukuma</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "login") {
+        root.innerHTML = `<section class="screen active" style="max-width:455px;">
+          <div style="margin-bottom:10px;"><button class="back-btn" onclick="goBack()">← ${sw ? "Rudi" : "Back"}</button></div>
+          <div class="login-card">
+            <div class="login-header">
+              <h2>${sw ? "Karibu Tena" : "Welcome Back"}</h2>
+              <p style="opacity:0.92; font-size:0.9rem;">${sw ? "Joshua anakukaribisha kwenye portal yake" : "Joshua welcomes you to his portal"}</p>
+            </div>
+            <div class="login-body">
+              <div id="authMsg" style="display:none;"></div>
+              <div class="form-group"><label>${sw ? "Jina la Kwanza / Username" : "First Name / Username"}</label><input id="lName" type="text"/></div>
+              <div class="form-group"><label>${sw ? "Nenosiri (Password)" : "Password"}</label><input id="lPass" type="password"/></div>
+              <div class="form-group"><label>${sw ? "Jinsia" : "Gender"}</label><select id="lGender"><option value="ke">${sw ? "Kike" : "Female"}</option><option value="me">${sw ? "Kiume" : "Male"}</option></select></div>
+              <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">${sw ? "Ingia" : "Login"}</button>
+              <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:14px; font-size:0.86rem; color:#475569;">
+                <a style="color:#0d6efd; font-weight:700; cursor:pointer;" onclick="navigate('signup')">${sw ? "Tengeneza Account" : "Create Account"}</a>
+                <a style="color:#7c3aed; font-weight:700; cursor:pointer;" onclick="openForgotPassword()">${sw ? "Forgot Password?" : "Forgot Password?"}</a>
+              </div>
+            </div>
+          </div>
+        </section>`;
+        return;
+      }
+
+      if (currentView === "signup") {
+        root.innerHTML = `<section class="screen active" style="max-width:455px;">
+          <div style="margin-bottom:10px;"><button class="back-btn" onclick="goBack()">← ${sw ? "Rudi" : "Back"}</button></div>
+          <div class="login-card">
+            <div class="login-header"><h2>${sw ? "Tengeneza Account" : "Create Account"}</h2></div>
+            <div class="login-body">
+              <div class="form-group"><label>${sw ? "Andika jina lako" : "Enter name"}</label><input id="rName1" type="text"/></div>
+              <div class="form-group"><label>${sw ? "Confirm jina lako" : "Confirm name"}</label><input id="rName2" type="text"/></div>
+              <div class="form-group"><label>${sw ? "Tengeneza password" : "Create password"}</label><input id="rPass" type="password"/></div>
+              <div class="form-group"><label>${sw ? "Jinsia" : "Gender"}</label><select id="rGender"><option value="ke">${sw ? "Kike" : "Female"}</option><option value="me">${sw ? "Kiume" : "Male"}</option></select></div>
+              <button class="btn btn-green" style="width:100%;" onclick="doSignup()">${sw ? "Jiunge Sasa" : "Join Now"}</button>
+            </div>
+          </div>
+        </section>`;
+        return;
+      }
+
+      if (currentView === "menu") {
+        const cards = sw ? [
+          { v: "edu", cls: "c-edu", icon: "🎓", t: "1. Elimu", d: "Soma, jadili, ongea & mfahamu Joshua" },
+          { v: "sports", cls: "c-spt", icon: "🎮", t: "2. Michezo & Burudani", d: "Games Top, Music Production & Web Design" },
+          { v: "biz", cls: "c-biz", icon: "💼", t: "3. Biashara", d: "Share business ideas na Joshua" },
+          { v: "task", cls: "c-tsk", icon: "📝", t: "4. Huduma za Kazi", d: "Mpe Joshua kazi za Assignment, Slides & Web" },
+          { v: "stat", cls: "c-stn", icon: "🖥️", t: "5. Stationary & Kompyuta", d: "Mpe Joshua kazi za Stationary & Tech" },
+          { v: "others", cls: "c-oth", icon: "✨", t: "6. Mengineyo", d: "X-Mass, New Year, Best Wishes & zaidi" }
+        ] : [
+          { v: "edu", cls: "c-edu", icon: "🎓", t: "1. Education", d: "Study, discuss, talk & know Joshua" },
+          { v: "sports", cls: "c-spt", icon: "🎮", t: "2. Sports & Entertainment", d: "Top Games, Music Production & Web Design" },
+          { v: "biz", cls: "c-biz", icon: "💼", t: "3. Business", d: "Share business ideas with Joshua" },
+          { v: "task", cls: "c-tsk", icon: "📝", t: "4. Task Service", d: "Give Joshua Assignments, Slides & Websites" },
+          { v: "stat", cls: "c-stn", icon: "🖥️", t: "5. Stationary & Computers", d: "Give Joshua Stationary & Tech tasks" },
+          { v: "others", cls: "c-oth", icon: "✨", t: "6. Others", d: "X-Mass, New Year, Best Wishes & more" }
+        ];
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          <div class="page-header">
+            <button class="back-btn" onclick="goBack()">← ${sw ? "Rudi" : "Back"}</button>
+            <h2 class="moving-heading" style="font-size:1.35rem;">${sw ? "Karibu, " : "Welcome, "}${userName}!</h2>
+            <button class="btn btn-danger" style="padding:8px 12px; font-size:0.82rem;" onclick="userName=''; navStack=[]; navigate('login',{},false)">${sw ? "Toka" : "Logout"}</button>
+          </div>
+          <div class="service-grid">${cards.map(c => `<div class="service-card ${c.cls}" onclick="navigate('${c.v}')"><div class="icon">${c.icon}</div><h3>${c.t}</h3><p>${c.d}</p></div>`).join("")}</div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "edu") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(sw ? "1. Elimu" : "1. Education")}
+          <div style="text-align:center; font-size:2.8rem; margin-bottom:10px;">🎓</div>
+          <div class="vertical-list">
+            <button class="list-btn" onclick="navigate('edu-topics', {mode:'${sw ? "Soma na Joshua" : "Study with Joshua"}'})">a. ${sw ? "Soma na Joshua" : "Study with Joshua"}</button>
+            <button class="list-btn" onclick="navigate('edu-topics', {mode:'${sw ? "Jadili na Joshua" : "Discuss with Joshua"}'})">b. ${sw ? "Jadili na Joshua" : "Discuss with Joshua"}</button>
+            <button class="list-btn" onclick="showUpdatePopup('${sw ? "Ongea na Joshua" : "Talk to Joshua"}', '${sw ? "Mpigie Joshua: " : "Call Joshua: "}<strong>${PHONES}</strong>')">c. ${sw ? "Ongea na Joshua" : "Talk to Joshua"}</button>
+            <button class="list-btn" onclick="showUpdatePopup('${sw ? "Mfahamu Joshua" : "About Joshua"}', '${sw ? "Mwanafunzi wa IAA (BCNT 01) — Music Production, Web Design, Gaming & Patching." : "IAA student (BCNT 01) — Music Production, Web Design, Gaming & Patching."}')">d. ${sw ? "Mfahamu Joshua" : "About Joshua"}</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "edu-topics") {
+        const topics = ["Discrete Mathematics", "Operating System", "Communication and Technical Writing", "Communication Networks", "Computer Architecture", "Computer Essentials"];
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(params.mode || "Topics")}
+          <div class="vertical-list">${topics.map(t => `<button class="list-btn" onclick="showUpdatePopup('${sw ? "Joshua Ametaarifiwa" : "Joshua Notified"}', '${sw ? `Joshua ametaarifiwa kuhusu <strong>${t}</strong>! Mpigie: <strong>${PHONES}</strong>` : `Joshua has been notified about <strong>${t}</strong>! Call: <strong>${PHONES}</strong>`}')">${t}</button>`).join("")}</div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "sports") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(sw ? "2. Michezo & Burudani" : "2. Sports & Entertainment")}
+          <div class="vertical-list">
+            <button class="list-btn" onclick="navigate('games-top')">🔥 1. ${sw ? "Games Top (PC & Android)" : "Top Games (PC & Android)"}</button>
+            <button class="list-btn" onclick="navigate('music-daws')">🎧 2. ${sw ? "Fundishwa Music Production" : "Learn Music Production"}</button>
+            <button class="list-btn" onclick="navigate('web-tools')">💻 3. ${sw ? "Fundishwa Web Designing" : "Learn Web Designing"}</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "games-top") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(sw ? "🔥 Games Top" : "🔥 Top Games")}
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="navigate('games-list', {platform:'pc'})">🖥️ PC Games (10)</button>
+            <button class="btn btn-gold" onclick="navigate('games-list', {platform:'android'})">📱 Android Games (10)</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "games-list") {
+        const list = params.platform === "android" ? ANDROID_GAMES : PC_GAMES;
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(params.platform === "android" ? "📱 Android Games (10)" : "🖥️ PC Games (10)")}
+          <div class="games-grid">
+            ${list.map(g => `
+              <div class="game-card" onclick="navigate('game-detail', {platform:'${params.platform}', id:'${g.id}'})">
+                <div class="game-banner" style="background:${g.bg}">${g.icon}</div>
+                <div class="game-card-body"><h4>${g.name}</h4><p>${g.desc.split("\n")[0]}</p></div>
+              </div>`).join("")}
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "game-detail") {
+        const list = params.platform === "android" ? ANDROID_GAMES : PC_GAMES;
+        const g = list.find(x => x.id === params.id) || list[0];
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(g.name)}
+          <div style="height:110px; border-radius:16px; background:${g.bg}; display:grid; place-items:center; font-size:2.8rem; margin-bottom:14px;">${g.icon}</div>
+          <div class="info-box info-gold" style="white-space:pre-line;">${g.desc}</div>
+          <h4 style="color:var(--gold); margin:14px 0 8px;">${sw ? "Pata Game" : "Get Game"}</h4>
+          <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn btn-primary" onclick="openGameLinkPopup('${g.name}')">🔗 ${sw ? "Pata Game Link" : "Get Game Link"}</button>
+            <button class="btn btn-green" onclick="openGameFilesPopup('${g.name}')">📦 ${sw ? "Pata Game Files" : "Get Game Files"}</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "music-daws") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(sw ? "Chagua DAW (5)" : "Choose DAW (5)")}
+          <div class="tool-grid">${DAW_TOOLS.map(d => `
+            <div class="tool-card">
+              <div><div class="badge">${d.icon}</div><h4>${d.name}</h4><p style="white-space:pre-line;">${d.desc}</p></div>
+              <button class="btn btn-gold" onclick="showUpdatePopup()">${sw ? "Chagua DAW" : "Choose DAW"}</button>
+            </div>`).join("")}</div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "web-tools") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(sw ? "Web Design Tools (5)" : "Web Design Tools (5)")}
+          <div class="tool-grid">${WEB_TOOLS.map(t => `
+            <div class="tool-card">
+              <div><div class="badge">${t.icon}</div><h4>${t.name}</h4><p style="white-space:pre-line;">${t.desc}</p></div>
+              <button class="btn btn-primary" onclick="showUpdatePopup()">${sw ? "Chagua Tool" : "Choose Tool"}</button>
+            </div>`).join("")}</div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "biz") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(sw ? "3. Biashara" : "3. Business")}
+          <div class="vertical-list">
+            <button class="list-btn" onclick="showUpdatePopup()">1. ${sw ? "Biashara ya Game" : "Gaming Business"}</button>
+            <button class="list-btn" onclick="showUpdatePopup()">2. ${sw ? "Biashara ya Muziki" : "Music Business"}</button>
+            <button class="list-btn" onclick="openSuggestBusinessPopup()">3. ${sw ? "Pendekeza Biashara" : "Suggest Business"}</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "task" || currentView === "stat") {
+        const items = currentView === "task"
+          ? [{t:"Mpe Joshua Assignment", d:"Maelezo ya assignment na makubaliano ya muda."}, {t:"Mpe Joshua Presentation", d:"Slides safi zenye mpangilio wa kitaalamu."}, {t:"Mpe Joshua Website", d:"Tovuti rahisi na ya kisasa kwa mahitaji yako."}]
+          : [{t:"Kuprint Document", d:"Printing safi ya rangi na nyeusi-nyeupe."}, {t:"Loss Report ya ID", d:"Kuandaliwa nyaraka za loss report haraka."}, {t:"Cover Page & Delivery", d:"Design ya cover page na kupelekewa."}];
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(currentView === "task" ? (sw ? "4. Huduma za Kazi" : "4. Task Service") : (sw ? "5. Stationary & Kompyuta" : "5. Stationary & Computers"))}
+          ${items.map(i => `<div class="info-box info-gold"><strong>${i.t}</strong><br/>${i.d}<br/><button class="btn btn-primary" style="margin-top:8px; padding:7px 14px; font-size:0.84rem;" onclick="showUpdatePopup()">${sw ? "Omba Huduma" : "Request Service"}</button></div>`).join("")}
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "others") {
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml(sw ? "6. Mengineyo" : "6. Others")}
+          <div class="vertical-list">
+            <button class="list-btn" onclick="startXmassCountdownFlow()">🎄 1. X-Mass</button>
+            <button class="list-btn" onclick="openNewYearPopup()">🎆 2. New Year</button>
+            <button class="list-btn" onclick="openBestWishesTimetable()">📚 3. Best Wishes</button>
+            <button class="list-btn" onclick="openBotModal()">🤖 4. ${sw ? "Chati na Joshua Bot" : "Chat with Joshua Bot"}</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "xmass-home") {
+        setXmassSides(true);
+        const g2Cls = gift2Unlocked ? "btn-primary" : "btn-gift-locked";
+        const g3Cls = gift3Unlocked ? "btn-green" : "btn-gift-locked";
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml("🎄 Happy X-Mass 🎄")}
+          <h3 class="moving-heading" style="font-size:1.35rem; margin-bottom:10px;">Joshua anakutakia heri ya Xmass, ${userName}!</h3>
+          <div class="dance-stage"><div class="dancer">🕺</div><div class="dancer">💃</div><div class="dancer">🎉</div><div class="dancer">🪩</div></div>
+          <div class="info-box info-gold"><strong>Note:</strong> Kupata zawadi za mbele, kamilisha ya kwanza (Zawadi 1 → Quiz → Zawadi 2 → Zawadi 3).</div>
+          <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn btn-gold" onclick="tryOpenGift(1)">🎁 Zawadi 1</button>
+            <button class="btn ${g2Cls}" onclick="tryOpenGift(2)">${gift2Unlocked ? "🎁" : "🔒"} Zawadi 2</button>
+            <button class="btn ${g3Cls}" onclick="tryOpenGift(3)">${gift3Unlocked ? "🎁" : "🔒"} Zawadi 3</button>
+          </div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "xmass-g1") {
+        setXmassSides(true);
+        const praise = userGender === "ke"
+          ? `${userName}, una haiba ya kipekee, urembo wa heshima, na moyo mwema. Kwa sifa zote alizokupa Mungu, usisahau kumshukuru leo!`
+          : `${userName}, una msimamo wa kiume, heshima, na busara katika kuishi na watu. Kwa sifa zote alizokupa Mungu, usisahau kumshukuru leo!`;
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml("🎁 Zawadi 1")}
+          <div class="info-box info-gold">${praise}</div>
+          <button class="btn btn-primary" onclick="navigate('xmass-verses-quiz')">Endelea → Quiz ya Mistari ya Biblia</button>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "xmass-verses-quiz") {
+        setXmassSides(true);
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml("📖 Quiz ya Mistari 3 ya Biblia")}
+          <div class="verse-card">1. “Lakini hata sasa asema Bwana, nirudieni mimi kwa mioyo yenu yote.”</div>
+          <div class="verse-card">2. “Mwanadamu simama kwa miguu yako nami nitasimama nawe.”</div>
+          <div class="verse-card">3. “Hawa wanataja magari na hawa farasi, bali sisi tutalitaja jina la Bwana, MUNGU wetu.”</div>
+          <div class="quiz-item">
+            <p>Chagua vitabu vilivyobeba mistari hiyo:</p>
+            <div class="mc-options">
+              ${mcChoice("vq", "A", "Yoeli 2:12, Ezekieli 2:1, Zaburi 20:7", "ok")}
+              ${mcChoice("vq", "B", "Mwanzo 1:1, Yohana 3:16, Luka 2:1", "no")}
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn btn-green" onclick="checkVerseQuiz()">Hakiki &amp; Fungua Zawadi 2</button>
+            <button class="btn ${gift2Unlocked ? "btn-gold" : "btn-gift-locked"}" onclick="tryOpenGift(2)">Endelea → Zawadi 2</button>
+          </div>
+          <div id="vqRes"></div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "xmass-g2") {
+        setXmassSides(true); launchConfetti(160);
+        gift3Unlocked = true;
+        root.innerHTML = `<section class="screen active"><div class="glass-card" style="text-align:center;">
+          ${headerHtml("🎁 Zawadi 2")}
+          <div class="dance-stage"><div class="dancer">🕺</div><div class="dancer">🎉</div><div class="dancer">💃</div><div class="dancer">🌺</div></div>
+          <h3 class="moving-heading" style="font-size:1.85rem;">Joshua anakutakia heri ya Xmass, ${userName}!</h3>
+          <p style="color:var(--muted); margin:12px 0;">Yesu alisema: anayenipenda atayatunza maneno yangu. Tusameheane na tupendane.</p>
+          <button class="btn btn-gold" onclick="tryOpenGift(3)">Endelea → Zawadi 3</button>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "xmass-g3") {
+        setXmassSides(true);
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml("🎁 Zawadi 3 — Quiz & Jishindie")}
+          <div class="quiz-item"><p>1. Yesu alizaliwa wapi?</p><div class="mc-options">${mcChoice("q2","A","Bethlehemu","ok")}${mcChoice("q2","B","Nazareti","no")}</div></div>
+          <div class="quiz-item"><p>2. Yesu alisulubiwa wapi?</p><div class="mc-options">${mcChoice("q3","A","Golgota","ok")}${mcChoice("q3","B","Galilaya","no")}</div></div>
+          <div class="quiz-item"><p>3. Amri mpya ilikuwa nini?</p><div class="mc-options">${mcChoice("q4","A","Tupendane","ok")}${mcChoice("q4","B","Tupigane","no")}</div></div>
+          <div class="quiz-item"><p>4. Kumrudia Yesu inabidi...</p><div class="mc-options">${mcChoice("q5","A","Kufunga na kuomboleza","ok")}${mcChoice("q5","B","Kulala tu","no")}</div></div>
+          <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn btn-primary" onclick="checkFinalQuiz()">Angalia Alama</button>
+            <button class="btn btn-gold" onclick="navigate('xmass-msg')">Endelea → Ujumbe kutoka kwa Joshua</button>
+          </div>
+          <div id="fqRes"></div>
+        </div></section>`;
+        return;
+      }
+
+      if (currentView === "xmass-msg") {
+        setXmassSides(true);
+        root.innerHTML = `<section class="screen active"><div class="glass-card">
+          ${headerHtml("Ujumbe kutoka kwa Joshua")}
+          <div class="verse-card">1. We kula tu nenda ukafakamie miwali, baadaye DAWASCO wakikata maji usione kama wanakuonea!</div>
+          <div class="verse-card">2. Ukianza kulala kwenye test usisingizie pilau, ukaanza ku-download picha za mapaja ya kuku muda wa Discrete Mathematics!</div>
+          <div class="verse-card">3. Msimu huu piga picha nyingi za 'soft life', ila hakikisha unabakisha nauli ya kurudi chuo tarehe 4!</div>
+          <div style="text-align:center; margin-top:20px;">
+            <p class="moving-heading" style="font-size:1.2rem; margin-bottom:12px;">${userName}, nakukubali kinoma, vipi wewe unanikubali?</p>
+            <div class="btn-row">
+              <button class="btn btn-green" onclick="finalAgree(true)">Ndio</button>
+              <button class="btn btn-danger" onclick="finalAgree(false)">Hapana</button>
+              <button class="btn btn-primary" onclick="openBotModal()">🤖 Chati na Joshua Bot</button>
+            </div>
+            <div id="finalBox" style="margin-top:14px;"></div>
+          </div>
+        </div></section>`;
+      }
+    }
+
+    function doLogin() {
+      const n = document.getElementById("lName").value.trim();
+      const p = document.getElementById("lPass").value.trim();
+      const g = document.getElementById("lGender").value;
+      if (!n || !p) {
+        const b = document.getElementById("authMsg");
+        b.style.display = "block"; b.className = "info-box info-error";
+        b.textContent = lang === "sw" ? "Andika jina na password yako." : "Enter name and password.";
+        return;
+      }
+      userName = n.charAt(0).toUpperCase() + n.slice(1); userPass = p; userGender = g;
+      localStorage.setItem("joshua_portal_user", JSON.stringify({ name: userName, pass: p, gender: g }));
+      navStack = []; navigate("menu", {}, false);
+    }
+
+    function doSignup() {
+      const n1 = document.getElementById("rName1").value.trim(), n2 = document.getElementById("rName2").value.trim(), p = document.getElementById("rPass").value.trim(), g = document.getElementById("rGender").value;
+      if (!n1 || !n2 || !p || n1.toLowerCase() !== n2.toLowerCase()) return;
+      userName = n1.charAt(0).toUpperCase() + n1.slice(1); userPass = p; userGender = g;
+      localStorage.setItem("joshua_portal_user", JSON.stringify({ name: userName, pass: p, gender: g }));
+      navStack = []; navigate("menu", {}, false);
+    }
+
+    function checkVerseQuiz() {
+      const picked = document.querySelector('input[name="vq"]:checked');
+      const ok = picked && picked.value === "ok";
+      gift1Done = true;
+      gift2Unlocked = true;
+      document.getElementById("vqRes").innerHTML = `<div class="info-box ${ok ? "info-success" : "info-gold"}">${ok ? "🎉 Umepatia! Zawadi 2 imefunguliwa — piga screenshot umtumie Joshua." : "Majibu sahihi: A. Yoeli 2:12, Ezekieli 2:1, Zaburi 20:7. Zawadi 1 imekamilika, Zawadi 2 imefunguliwa!"}</div>`;
+      render(window._lastParams || {});
+    }
+
+    function checkFinalQuiz() {
+      let score = 0;
+      ["q2","q3","q4","q5"].forEach(k => { const p = document.querySelector(`input[name="${k}"]:checked`); if (p && p.value === "ok") score++; });
+      document.getElementById("fqRes").innerHTML = `<div class="info-box ${score === 4 ? "info-success" : "info-gold"}">Umepata <strong>${score}/4</strong>! ${score === 4 ? "Piga screenshot umtumie Joshua upate zawadi!" : "Majibu: Bethlehemu, Golgota, Tupendane, Kufunga na kuomboleza."}</div>`;
+    }
+
+    function finalAgree(yes) {
+      document.getElementById("finalBox").innerHTML = `
+        <div class="info-box info-gold">${yes ? "Unanikubali mimi sheria au? Toka hapa kale X-Mass huko! 😂" : "Unadhani nilikuwa sijui ungechagua hii? 🤣🤣🤣🤣"}</div>
+        <p class="moving-heading" style="font-size:1.25rem; margin:12px 0;">Enjoy your time! 🎉</p>
+        <button class="btn btn-outline" onclick="setXmassSides(false); navStack=[]; navigate('menu',{},false);">Return Main Menu</button>`;
+    }
+
+    render();
   </script>
 </body>
 </html>
