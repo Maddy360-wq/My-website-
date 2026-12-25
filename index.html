@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Joshua Portal v5.3 — Full Edition</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-dark: #050814;
@@ -499,6 +500,27 @@
     let gift2Unlocked = false;
     let gift3Unlocked = false;
 
+    const SUPABASE_URL = "https://yzocfzifmfmulvuzakwb.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BaqmFPvrMv71vGGUyDS9Vw_vZVrCa7S";
+    const sbClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    async function logEvent(eventType, payload = {}) {
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from("portal_events").insert({
+          event_type: eventType,
+          user_name: userName || null,
+          gender: userGender || null,
+          payload
+        });
+        if (error) console.warn("Supabase insert error:", error.message);
+      } catch (err) {
+        console.warn("Supabase network error:", err);
+      }
+    }
+
     const PC_GAMES = [
       { id: "mkx", name: "Mortal Kombat X", icon: "⚔️", bg: "linear-gradient(135deg,#991b1b,#0f172a)", desc: "Mapigano makali ya kisasa yenye story ya kina kati ya kizazi kipya na mashujaa wa zamani.\nKila character ana style zake za kupigana na X-Ray attacks za kuvutia.\nInafaa kwa wachezaji wanaopenda reflex, combos, na mashindano ya rafiki.\nIna modes za Story, Towers, na 1v1 duels.\nBei yake ni nafuu sana ukicheki na ubora wake." },
       { id: "pes17", name: "PES 2017 (2027 Patch)", icon: "⚽", bg: "linear-gradient(135deg,#065f46,#0f172a)", desc: "Soka lenye gameplay laini sana lililosasishwa na patch ya 2027.\nLinakuja na jezi mpya, usajili wa sasa, na viwanja vya kuvutia.\nInakimbia vizuri hata kwenye PC za kawaida bila lag nyingi.\nNzuri kwa mashindano ya hostel na marafiki.\nWasiliana na Joshua kupata toleo kamili." },
@@ -674,6 +696,7 @@
     function submitBizIdea() {
       const val = (document.getElementById("bizIdeaInput")?.value || "").trim();
       if (!val) return;
+      logEvent("business_suggestion", { idea: val });
       const sw = lang === "sw";
       showUpdatePopup(sw ? "Pendekezo Limetumwa" : "Suggestion Sent", sw ? `Pendekezo lako ("<strong>${val}</strong>") limetumwa — subiri mrejesho kutoka kwa Joshua (<strong>${PHONES}</strong>).` : `Your suggestion ("<strong>${val}</strong>") has been sent — wait for feedback from Joshua (<strong>${PHONES}</strong>).`);
     }
@@ -769,6 +792,7 @@
     }
 
     function launchRisingXmass(targetName) {
+      logEvent("xmass_burst", { targetName });
       const layer = document.getElementById("risingLayer");
       const label = `HAPPY X MASS ${targetName.toUpperCase()}`;
       layer.innerHTML = "";
@@ -1254,6 +1278,7 @@
       }
       userName = n.charAt(0).toUpperCase() + n.slice(1); userPass = p; userGender = g;
       localStorage.setItem("joshua_portal_user", JSON.stringify({ name: userName, pass: p, gender: g }));
+      logEvent("login", { method: "login" });
       navStack = []; navigate("menu", {}, false);
     }
 
@@ -1262,6 +1287,7 @@
       if (!n1 || !n2 || !p || n1.toLowerCase() !== n2.toLowerCase()) return;
       userName = n1.charAt(0).toUpperCase() + n1.slice(1); userPass = p; userGender = g;
       localStorage.setItem("joshua_portal_user", JSON.stringify({ name: userName, pass: p, gender: g }));
+      logEvent("signup", { method: "signup" });
       navStack = []; navigate("menu", {}, false);
     }
 
@@ -1270,6 +1296,7 @@
       const ok = picked && picked.value === "ok";
       gift1Done = true;
       gift2Unlocked = true;
+      logEvent("verse_quiz", { correct: !!ok });
       document.getElementById("vqRes").innerHTML = `<div class="info-box ${ok ? "info-success" : "info-gold"}">${ok ? "🎉 Umepatia! Zawadi 2 imefunguliwa — piga screenshot umtumie Joshua." : "Majibu sahihi: A. Yoeli 2:12, Ezekieli 2:1, Zaburi 20:7. Zawadi 1 imekamilika, Zawadi 2 imefunguliwa!"}</div>`;
       render(window._lastParams || {});
     }
@@ -1277,10 +1304,12 @@
     function checkFinalQuiz() {
       let score = 0;
       ["q2","q3","q4","q5"].forEach(k => { const p = document.querySelector(`input[name="${k}"]:checked`); if (p && p.value === "ok") score++; });
+      logEvent("final_quiz", { score });
       document.getElementById("fqRes").innerHTML = `<div class="info-box ${score === 4 ? "info-success" : "info-gold"}">Umepata <strong>${score}/4</strong>! ${score === 4 ? "Piga screenshot umtumie Joshua upate zawadi!" : "Majibu: Bethlehemu, Golgota, Tupendane, Kufunga na kuomboleza."}</div>`;
     }
 
     function finalAgree(yes) {
+      logEvent("final_agree", { agreed: !!yes });
       document.getElementById("finalBox").innerHTML = `
         <div class="info-box info-gold">${yes ? "Unanikubali mimi sheria au? Toka hapa kale X-Mass huko! 😂" : "Unadhani nilikuwa sijui ungechagua hii? 🤣🤣🤣🤣"}</div>
         <p class="moving-heading" style="font-size:1.25rem; margin:12px 0;">Enjoy your time! 🎉</p>
