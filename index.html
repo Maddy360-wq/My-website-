@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg-dark: #070b14;
-      --glass: rgba(15, 23, 42, 0.72);
+      --glass: rgba(15, 23, 42, 0.78);
       --glass-border: rgba(255, 255, 255, 0.14);
       --accent: #38bdf8;
       --accent-2: #f59e0b;
@@ -37,22 +37,22 @@
       width: 100%;
       max-width: 100vw;
       min-height: 100dvh;
-      overflow: hidden;
+      overflow-x: hidden;
       background-image: url("image_0fbb53.jpg");
       background-position: center top;
       background-size: cover;
       background-repeat: no-repeat;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 18px;
+      padding: 14px;
     }
 
     .welcome-photo-bg::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(7, 11, 20, 0.58) 0%, rgba(7, 11, 20, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.58) 0%, rgba(7, 11, 20, 0.90) 100%);
       z-index: 0;
     }
 
@@ -61,44 +61,58 @@
       z-index: 1;
       width: 100%;
       max-width: 920px;
+      margin: 0 auto;
       background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    /* Mstari wa juu kabisa: Lugha (juu kushoto) na XP (juu kulia) */
+    .utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .lang-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
     }
 
     header.top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--glass-border);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+    }
+
+    .brand {
+      min-width: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.2rem, 3.2vw, 1.85rem);
+      font-size: clamp(1.25rem, 4.5vw, 1.85rem);
       letter-spacing: 0.4px;
       color: var(--accent);
+      overflow-wrap: anywhere;
     }
 
     .brand p {
       margin: 4px 0 0;
       font-size: 0.9rem;
       color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+      overflow-wrap: anywhere;
     }
 
     button,
@@ -107,9 +121,16 @@
       font: inherit;
       border-radius: 10px;
       border: 1px solid var(--glass-border);
-      background: rgba(30, 41, 59, 0.85);
+      background: rgba(30, 41, 59, 0.9);
       color: var(--text);
-      padding: 9px 13px;
+      padding: 9px 12px;
+      max-width: 100%;
+    }
+
+    #langSelect {
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      width: auto;
     }
 
     button {
@@ -118,8 +139,13 @@
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -128,11 +154,20 @@
       border: none;
     }
 
+    /* Navigation tabs */
     .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
       gap: 8px;
       margin-bottom: 18px;
+      margin-top: 6px;
+    }
+
+    .nav-tabs button {
+      padding: 9px 8px;
+      font-size: 0.86rem;
+      text-align: center;
+      white-space: nowrap;
     }
 
     .nav-tabs button.active {
@@ -144,6 +179,7 @@
     .panel {
       display: none;
       animation: fadeIn 0.25s ease;
+      min-width: 0;
     }
 
     .panel.active {
@@ -157,27 +193,65 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
+    @media (min-width: 680px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .welcome-photo-bg {
+        align-items: center;
+        padding: 20px;
+      }
+      .portal-shell {
+        padding: 22px;
+      }
+    }
+
     .card {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.7);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
       padding: 15px;
+      min-width: 0;
     }
 
     .card h3 {
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       font-size: 1.05rem;
       color: var(--accent);
+      overflow-wrap: anywhere;
+    }
+
+    .card p {
+      margin: 0 0 8px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-stack input,
+    .form-stack select,
+    .form-stack button {
+      width: 100%;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     th,
@@ -185,31 +259,58 @@
       text-align: left;
       padding: 8px;
       border-bottom: 1px solid var(--glass-border);
+      white-space: nowrap;
     }
 
+    /* X-Mass Section - safi bila overflow pembeni */
     .xmass-stage {
       position: relative;
       text-align: center;
-      padding: 26px 16px;
+      padding: 20px 12px;
       border-radius: 16px;
-      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.9));
+      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.92));
       overflow: hidden;
+      max-width: 100%;
+    }
+
+    .xmass-banners-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .xmass-side-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      max-width: 100%;
     }
 
     .countdown-num {
-      font-size: clamp(2.6rem, 9vw, 4.5rem);
+      font-size: clamp(2.6rem, 11vw, 4.5rem);
       font-weight: 800;
       color: var(--accent-2);
-      margin: 8px 0;
+      margin: 8px 0 12px;
+      line-height: 1;
     }
 
     .burst-text {
-      font-size: clamp(1.3rem, 4vw, 2.2rem);
+      font-size: clamp(1.2rem, 4.8vw, 2.1rem);
       font-weight: 800;
       margin-top: 14px;
       opacity: 0;
-      transform: translateY(26px) scale(0.92);
-      transition: all 0.65s ease;
+      transform: translateY(20px) scale(0.94);
+      transition: all 0.6s ease;
+      overflow-wrap: anywhere;
     }
 
     .burst-text.show {
@@ -220,35 +321,37 @@
     .fire-burst {
       position: relative;
       height: 12px;
-      margin: 12px auto 0;
-      max-width: 320px;
+      margin: 14px auto 0;
+      max-width: 280px;
       border-radius: 999px;
       background: transparent;
     }
 
     .fire-burst.active {
       background: linear-gradient(90deg, #ef4444, #f59e0b, #fde047, #ef4444);
-      box-shadow: 0 0 28px #f59e0b, 0 0 56px #ef4444;
+      box-shadow: 0 0 26px #f59e0b, 0 0 50px #ef4444;
       animation: pulseFire 0.9s ease-out 2;
     }
 
     @keyframes pulseFire {
       0% { transform: scaleX(0.3); opacity: 1; }
-      100% { transform: scaleX(1.15); opacity: 0; }
+      100% { transform: scaleX(1.1); opacity: 0; }
     }
 
     .pill {
       display: inline-block;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 0.8rem;
+      font-weight: 600;
       background: rgba(34, 197, 94, 0.16);
       color: #86efac;
       border: 1px solid rgba(34, 197, 94, 0.35);
+      white-space: nowrap;
     }
 
     footer {
-      margin-top: 22px;
+      margin-top: 20px;
       padding-top: 12px;
       border-top: 1px solid var(--glass-border);
       display: flex;
@@ -256,7 +359,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -273,26 +376,30 @@
 <body>
   <div class="welcome-photo-bg">
     <main class="portal-shell">
+      <!-- Lugha iko juu kushoto, mbali kabisa na Profile -->
+      <div class="utility-bar">
+        <div class="lang-wrap">
+          <select id="langSelect" aria-label="Language">
+            <option value="sw">Kiswahili</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <span class="pill" id="xpBadge">XP: 0</span>
+      </div>
+
       <header class="top-bar">
         <div class="brand">
           <h1 id="portalTitle">JOSHUA PORTAL v5.3</h1>
           <p id="portalSubtitle">Networking, Huduma, Quiz &amp; X-Mass Hub</p>
         </div>
-        <div class="controls">
-          <select id="langSelect" aria-label="Language">
-            <option value="sw">Kiswahili</option>
-            <option value="en">English</option>
-          </select>
-          <span class="pill" id="xpBadge">XP: 0</span>
-        </div>
       </header>
 
       <nav class="nav-tabs" aria-label="Sections">
-        <button class="active" data-tab="profile">Profile</button>
-        <button data-tab="quiz">Quiz (A/B)</button>
-        <button data-tab="timetable">Exams</button>
-        <button data-tab="xmass">X-Mass</button>
-        <button data-tab="gifts">Gifts</button>
+        <button class="active" data-tab="profile" id="tabProfile">Profile</button>
+        <button data-tab="quiz" id="tabQuiz">Quiz (A/B)</button>
+        <button data-tab="timetable" id="tabExams">Exams</button>
+        <button data-tab="xmass" id="tabXmass">X-Mass</button>
+        <button data-tab="gifts" id="tabGifts">Gifts</button>
       </nav>
 
       <!-- Profile & Login -->
@@ -300,11 +407,11 @@
         <div class="grid-2">
           <div class="card">
             <h3 id="loginHeading">Ingia / Unda Wasifu</h3>
-            <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="form-stack">
               <input id="userName" type="text" placeholder="Jina kamili (mf. Joshua Madinda)" />
               <select id="userGender">
-                <option value="male">Male / Mwanaume</option>
-                <option value="female">Female / Mwanamke</option>
+                <option value="male">Mwanaume</option>
+                <option value="female">Mwanamke</option>
               </select>
               <button class="primary" id="saveProfileBtn">Hifadhi &amp; Ingia</button>
             </div>
@@ -312,7 +419,7 @@
           <div class="card">
             <h3 id="statusHeading">Hali ya Sasa</h3>
             <p id="profileSummary">Bado hujaingia. Weka jina na jinsia ili kuanza.</p>
-            <p style="font-size:0.85rem; color:var(--muted);">
+            <p id="supabaseNote" style="font-size:0.84rem; color:var(--muted);">
               *Tayari kwa kuunganisha Supabase (user management &amp; admin analytics).*
             </p>
           </div>
@@ -335,25 +442,31 @@
       <!-- Exam Timetable -->
       <section class="panel" id="panel-timetable">
         <div class="card">
-          <h3>Exam Timetable</h3>
-          <table>
-            <thead>
-              <tr><th>Module</th><th>Focus</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Discrete Maths</td><td>Logic &amp; Graphs</td><td>Scheduled</td></tr>
-              <tr><td>Computer System Architecture</td><td>CPU &amp; Memory</td><td>Scheduled</td></tr>
-              <tr><td>Operating Systems</td><td>Linux &amp; Virtualization</td><td>Scheduled</td></tr>
-              <tr><td>Communication Networks</td><td>Routing &amp; Subnetting</td><td>Scheduled</td></tr>
-            </tbody>
-          </table>
+          <h3 id="timetableHeading">Exam Timetable</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Module</th><th>Focus</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Discrete Maths</td><td>Logic &amp; Graphs</td><td>Scheduled</td></tr>
+                <tr><td>Computer System Architecture</td><td>CPU &amp; Memory</td><td>Scheduled</td></tr>
+                <tr><td>Operating Systems</td><td>Linux &amp; Virtualization</td><td>Scheduled</td></tr>
+                <tr><td>Communication Networks</td><td>Routing &amp; Subnetting</td><td>Scheduled</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       <!-- X-Mass Countdown -->
       <section class="panel" id="panel-xmass">
         <div class="xmass-stage">
-          <h3>X-Mass Countdown (5s → 0s)</h3>
+          <div class="xmass-banners-row">
+            <span class="xmass-side-banner">🎄 Happy X-Mass</span>
+            <span class="xmass-side-banner">✨ Joshua Portal</span>
+          </div>
+          <h3 id="xmassHeading">X-Mass Countdown (5s → 0s)</h3>
           <div class="countdown-num" id="countdownDisplay">5</div>
           <button class="primary" id="startCountdownBtn">Anza Countdown</button>
           <div class="fire-burst" id="fireBurst"></div>
@@ -366,7 +479,7 @@
         <div class="grid-2">
           <div class="card">
             <h3>Tier 1 — Starter (0 XP)</h3>
-            <p>Imefunguliwa: Ufikiaji wa portal na ratiba ya mitihani.</p>
+            <p id="tier1Status">Imefunguliwa: Ufikiaji wa portal na ratiba ya mitihani.</p>
           </div>
           <div class="card" id="tier2Card">
             <h3>Tier 2 — Pro (20 XP)</h3>
@@ -379,7 +492,7 @@
       <section class="panel" id="panel-admin">
         <div class="card">
           <h3>Admin Analytics (Local Preview)</h3>
-          <pre id="adminLogs" style="white-space:pre-wrap; font-size:0.85rem; color:var(--muted);"></pre>
+          <pre id="adminLogs" style="white-space:pre-wrap; font-size:0.85rem; color:var(--muted); overflow-x:auto;"></pre>
         </div>
       </section>
 
@@ -394,8 +507,78 @@
     const STORAGE_KEY = "joshua_portal_v53_logs";
     let xp = 0;
     let currentUser = { name: "", gender: "male" };
+    let countdownTimer = null;
 
     const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const i18n = {
+      sw: {
+        subtitle: "Networking, Huduma, Quiz & X-Mass Hub",
+        loginHeading: "Ingia / Unda Wasifu",
+        namePlaceholder: "Jina kamili (mf. Joshua Madinda)",
+        male: "Mwanaume",
+        female: "Mwanamke",
+        saveBtn: "Hifadhi & Ingia",
+        statusHeading: "Hali ya Sasa",
+        notLoggedIn: "Bado hujaingia. Weka jina na jinsia ili kuanza.",
+        welcome: (name, gender) => `Karibu, ${name} (${gender}).`,
+        supabaseNote: "*Tayari kwa kuunganisha Supabase (user management & admin analytics).*",
+        quizQuestion: "Swali: Kifaa gani hufanya kazi kwenye Layer 3 (Network Layer)?",
+        quizCorrect: "Sahihi! Router inafanya kazi Layer 3 (+20 XP).",
+        quizWrong: "Si sahihi — Hub hufanya kazi Layer 1.",
+        startCountdown: "Anza Countdown",
+        tier1: "Imefunguliwa: Ufikiaji wa portal na ratiba ya mitihani.",
+        tier2Locked: "Imefungwa — jibu swali la Quiz kwa usahihi kufungua.",
+        tier2Unlocked: "Imefunguliwa! Hongera kwa kufikia Tier 2."
+      },
+      en: {
+        subtitle: "Networking, Services, Quiz & X-Mass Hub",
+        loginHeading: "Sign In / Profile",
+        namePlaceholder: "Full name (e.g. Joshua Madinda)",
+        male: "Male",
+        female: "Female",
+        saveBtn: "Save & Sign In",
+        statusHeading: "Current Status",
+        notLoggedIn: "Not signed in yet. Enter your name and gender to start.",
+        welcome: (name, gender) => `Welcome, ${name} (${gender}).`,
+        supabaseNote: "*Ready for Supabase integration (user management & admin analytics).*",
+        quizQuestion: "Question: Which device operates at Layer 3 (Network Layer)?",
+        quizCorrect: "Correct! A Router operates at Layer 3 (+20 XP).",
+        quizWrong: "Not quite — a Hub operates at Layer 1.",
+        startCountdown: "Start Countdown",
+        tier1: "Unlocked: Access to the portal and exam timetable.",
+        tier2Locked: "Locked — answer the Quiz correctly to unlock.",
+        tier2Unlocked: "Unlocked! Congrats on reaching Tier 2."
+      }
+    };
+
+    function getLang() {
+      return document.getElementById("langSelect").value || "sw";
+    }
+
+    function applyLanguage(lang) {
+      const t = i18n[lang] || i18n.sw;
+      document.documentElement.lang = lang;
+      document.getElementById("portalSubtitle").textContent = t.subtitle;
+      document.getElementById("loginHeading").textContent = t.loginHeading;
+      document.getElementById("userName").placeholder = t.namePlaceholder;
+      document.getElementById("userGender").options[0].textContent = t.male;
+      document.getElementById("userGender").options[1].textContent = t.female;
+      document.getElementById("saveProfileBtn").textContent = t.saveBtn;
+      document.getElementById("statusHeading").textContent = t.statusHeading;
+      document.getElementById("supabaseNote").textContent = t.supabaseNote;
+      document.getElementById("quizQuestion").textContent = t.quizQuestion;
+      document.getElementById("startCountdownBtn").textContent = t.startCountdown;
+      document.getElementById("tier1Status").textContent = t.tier1;
+      document.getElementById("tier2Status").textContent = xp >= 20 ? t.tier2Unlocked : t.tier2Locked;
+
+      if (!currentUser.name) {
+        document.getElementById("profileSummary").textContent = t.notLoggedIn;
+      } else {
+        const genderLabel = currentUser.gender === "female" ? t.female : t.male;
+        document.getElementById("profileSummary").textContent = t.welcome(currentUser.name, genderLabel);
+      }
+    }
 
     function recordEvent(type, detail) {
       logs.push({ time: new Date().toISOString(), type, detail });
@@ -411,8 +594,9 @@
     function setXP(amount) {
       xp += amount;
       document.getElementById("xpBadge").textContent = `XP: ${xp}`;
+      const t = i18n[getLang()] || i18n.sw;
       if (xp >= 20) {
-        document.getElementById("tier2Status").textContent = "Imefunguliwa! Hongera kwa kufikia Tier 2.";
+        document.getElementById("tier2Status").textContent = t.tier2Unlocked;
       }
     }
 
@@ -428,11 +612,7 @@
 
     // Language toggle
     document.getElementById("langSelect").addEventListener("change", (e) => {
-      const isEn = e.target.value === "en";
-      document.getElementById("portalSubtitle").textContent = isEn
-        ? "Networking, Services, Quiz & X-Mass Hub"
-        : "Networking, Huduma, Quiz & X-Mass Hub";
-      document.getElementById("loginHeading").textContent = isEn ? "Sign In / Profile" : "Ingia / Unda Wasifu";
+      applyLanguage(e.target.value);
     });
 
     // Save profile
@@ -440,39 +620,46 @@
       const name = document.getElementById("userName").value.trim() || "Mgeni";
       const gender = document.getElementById("userGender").value;
       currentUser = { name, gender };
-      document.getElementById("profileSummary").textContent = `Karibu, ${name} (${gender}).`;
+      applyLanguage(getLang());
       recordEvent("login", currentUser);
     });
 
     // A/B Quiz
     document.getElementById("ansA").addEventListener("click", () => {
-      document.getElementById("quizFeedback").textContent = "Sahihi! Router inafanya kazi Layer 3 (+20 XP).";
+      const t = i18n[getLang()] || i18n.sw;
+      document.getElementById("quizFeedback").textContent = t.quizCorrect;
       setXP(20);
       recordEvent("quiz", { answer: "A", correct: true });
     });
     document.getElementById("ansB").addEventListener("click", () => {
-      document.getElementById("quizFeedback").textContent = "Si sahihi — Hub hufanya kazi Layer 1.";
+      const t = i18n[getLang()] || i18n.sw;
+      document.getElementById("quizFeedback").textContent = t.quizWrong;
       recordEvent("quiz", { answer: "B", correct: false });
     });
 
     // X-Mass Countdown (5s -> 0s at 2.5s intervals)
     document.getElementById("startCountdownBtn").addEventListener("click", () => {
+      if (countdownTimer) return;
+      const startBtn = document.getElementById("startCountdownBtn");
       const steps = [5, 2.5, 0];
       let idx = 0;
       const display = document.getElementById("countdownDisplay");
       const burst = document.getElementById("fireBurst");
       const burstText = document.getElementById("burstText");
 
+      startBtn.disabled = true;
       burst.classList.remove("active");
       burstText.classList.remove("show");
       display.textContent = steps[0];
 
-      const interval = setInterval(() => {
+      countdownTimer = setInterval(() => {
         idx += 1;
         if (idx < steps.length) {
           display.textContent = steps[idx];
         } else {
-          clearInterval(interval);
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          startBtn.disabled = false;
           const tag = currentUser.gender === "female" ? "mrembo sana" : "dume la nyani";
           const who = currentUser.name ? `${currentUser.name}, ` : "";
           burst.classList.add("active");
@@ -490,6 +677,7 @@
       renderAdmin();
     });
 
+    applyLanguage("sw");
     renderAdmin();
   </script>
 </body>
